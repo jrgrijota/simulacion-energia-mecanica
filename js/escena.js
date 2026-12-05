@@ -645,9 +645,37 @@ function fraseRozCarrera() {
 
 function colocarAcciones() {
     const acc = document.querySelector('.acciones-sim'), sup = document.querySelector('.barra-sup'), sus = document.querySelector('.barra-sus');
-    if (window.matchMedia('(min-width: 1241px)').matches) sup.insertBefore(acc, sup.querySelector('.botones-sup'));
-    else sus.appendChild(acc);
+    const vias = document.querySelector('.carril.vias'), lug = document.querySelector('.carril.lugares');
+    const desp = document.querySelector('.desplegables');
+    if (window.matchMedia('(min-width: 1241px)').matches) {
+        sup.insertBefore(desp, sup.querySelector('.modos').nextSibling);
+        sup.insertBefore(acc, sup.querySelector('.botones-sup'));
+        $('menu-via').appendChild(vias); $('menu-lugar').appendChild(lug);
+    } else if (window.matchMedia('(min-width: 761px)').matches) {
+        sus.prepend(desp); sus.appendChild(acc);
+        $('menu-via').appendChild(vias); $('menu-lugar').appendChild(lug);
+    } else {
+        $('lab-via').after(vias); $('lab-lugar').after(lug);
+        sus.appendChild(acc);
+    }
     if (typeof windowResized === 'function') windowResized();
+}
+// Vía y Lugar como desplegables en la cabecera (≥1241 px): el carril de siempre hace de menú
+function iniciarDesplegables() {
+    [['btn-via', 'menu-via'], ['btn-lugar', 'menu-lugar']].forEach(([b, m]) => {
+        const pop = iniciarPopover(b, m);
+        $(m).addEventListener('click', (e) => { if (e.target.closest('.carril-btn')) { pop.cerrar(); $(b).focus(); } });
+        $(m).addEventListener('keydown', (e) => {
+            const bs = [...$(m).querySelectorAll('.carril-btn')], i = bs.indexOf(document.activeElement);
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); bs[(i + (e.key === 'ArrowDown' ? 1 : bs.length - 1)) % bs.length].focus(); }
+        });
+        $(b).addEventListener('click', () => { if (!$(m).hidden) ($(m).querySelector('[aria-checked="true"]') || $(m).querySelector('.carril-btn')).focus(); });
+    });
+}
+function actualizarDesplegables() {
+    const v = document.querySelector('[data-via][aria-checked="true"]'), l = document.querySelector('[data-lugar][aria-checked="true"]');
+    if (v && $('actual-via').dataset.k !== S.via) { $('actual-via').innerHTML = v.innerHTML; $('actual-via').dataset.k = S.via; }
+    if (l && $('actual-lugar').dataset.k !== S.lugar) { $('actual-lugar').innerHTML = l.innerHTML; $('actual-lugar').dataset.k = S.lugar; }
 }
 
 function setup() {
@@ -700,6 +728,7 @@ function actualizarUI() {
     marcar('[data-modo]', x => x.dataset.modo === S.modo, 'aria-selected');
     marcar('[data-via]', x => x.dataset.via === S.via);
     marcar('[data-lugar]', x => x.dataset.lugar === S.lugar);
+    actualizarDesplegables();
     const sw = { 'sw-roz': S.roz, 'sw-vector': S.vector, 'sw-carrera': S.carrera, 'sw-aire': S.aire, 'sw-vector-p': S.vectorP, 'sw-clavo': S.clavo };
     Object.entries(sw).forEach(([id, v]) => $(id).setAttribute('aria-checked', String(v)));
     const sl = { 'sl-h0': S.h0, 'sl-v0': S.v0, 'sl-m': S.m, 'sl-mu': S.mu, 'sl-L': S.L, 'sl-ang': S.ang, 'sl-mp': S.mp, 'sl-b': S.b };
@@ -845,7 +874,8 @@ function iniciarEventos() {
     iniciarPopover('btn-ayuda', 'panel-ayuda');
     document.querySelectorAll('[data-reenvia]').forEach(b => b.addEventListener('click', (e) => { e.stopPropagation(); $(b.dataset.reenvia).click(); }));
     iniciarTransporte({ hueco: '#transporte', ritmos: [2, 1, 0.5, 0.25] });
-    colocarAcciones(); window.matchMedia('(min-width: 1241px)').addEventListener('change', colocarAcciones);
+    iniciarDesplegables();
+    colocarAcciones(); window.matchMedia('(min-width: 1241px)').addEventListener('change', colocarAcciones); window.matchMedia('(min-width: 761px)').addEventListener('change', colocarAcciones);
     iniciarEnlaceClase({ ruta: 'energia-mecanica', parametros: parametrosClase, nota: notaClase });
     ayudaTeclado('panel-ayuda', [i18n.t('↑ ↓: subir o bajar la línea h = 0')]);
     iniciarArrastre();

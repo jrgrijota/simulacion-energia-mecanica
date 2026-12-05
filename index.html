@@ -37,6 +37,16 @@
             <button type="button" class="carril-btn" id="modo-montana" data-modo="montana" role="tab" aria-selected="true">Montaña rusa</button>
             <button type="button" class="carril-btn" id="modo-pendulo" data-modo="pendulo" role="tab" aria-selected="false">Péndulo</button>
         </div>
+        <div class="desplegables">
+            <div class="desplegable solo-montana">
+                <button id="btn-via" type="button" class="boton-suelto desp-btn" aria-haspopup="true" aria-expanded="false" aria-controls="menu-via" title="Vía"><span class="sr-only">Vía: </span><span class="desp-actual" id="actual-via"></span><span class="desp-flecha" aria-hidden="true"></span></button>
+                <div id="menu-via" class="desp-menu" hidden></div>
+            </div>
+            <div class="desplegable">
+                <button id="btn-lugar" type="button" class="boton-suelto desp-btn" aria-haspopup="true" aria-expanded="false" aria-controls="menu-lugar" title="Lugar"><span class="sr-only">Lugar: </span><span class="desp-actual" id="actual-lugar"></span><span class="desp-flecha" aria-hidden="true"></span></button>
+                <div id="menu-lugar" class="desp-menu" hidden></div>
+            </div>
+        </div>
         <div class="botones-sup">
             <button id="btn-enlace" type="button" class="boton-suelto boton-redondo" aria-expanded="false" title="Copia un enlace que abre la simulación tal como está ahora" aria-label="Enlace para clase"><span aria-hidden="true">🔗</span></button>
             <button id="btn-ayuda" type="button" class="boton-suelto boton-redondo" aria-expanded="false" aria-controls="panel-ayuda" title="Cómo leer la escena" aria-label="Cómo leer la escena">?</button>
@@ -190,6 +200,7 @@
             <li data-i18n="ayuda-5"><strong>La estela</strong> deja una imagen cada 0,4 s (cada 0,1 s en el péndulo): donde las imágenes se separan, va más rápido.</li>
             <li data-i18n="ayuda-6"><strong>La vagoneta va sujeta al raíl</strong> con ruedas por debajo, como en las montañas rusas de verdad: nunca se despega. Está dibujada más grande que a escala. Si le das mucha velocidad inicial, se limita para que no salga por el final de la vía.</li>
             <li data-i18n="ayuda-7"><strong>Arrastra la vagoneta</strong> a cualquier punto de la vía, o <strong>la bola</strong> para soltarla desde otro ángulo.</li>
+            <li data-i18n="ayuda-9"><strong>El péndulo es un péndulo simple</strong>: hilo sin masa que no se estira, bola de latón y aire en calma (salvo que actives el rozamiento con el aire).</li>
             <li data-i18n="ayuda-8"><strong>Júpiter no tiene suelo</strong>: es una bola de gas. Imagina la montaña rusa (o el laboratorio) en una plataforma flotando entre sus nubes, donde la gravedad es 2,5 veces la de la Tierra.</li>
         </ul>
         <div class="card piensa">

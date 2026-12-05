@@ -133,12 +133,41 @@ body:not(.theme-contrast):not(.theme-marca) .barra-sup .theme-panel { top: 50px;
     .sw-con-sl .sl-mini { flex: 1; width: auto; }
 }
 
-/* Pausa, paso, ritmo y Reiniciar en la cabecera (≥1241 px): no gastan franja */
+/* Desplegables de Vía y Lugar (solo en la cabecera, ≥1241 px) */
+.desplegables { display: flex; gap: 10px; }
+body.modo-pendulo .desplegable.solo-montana { display: none; }
+@media (min-width: 761px) { .barra-sus .barra-sus-label { display: none; } }
+@media (max-width: 760px) { .desplegables { display: none; } }
+.desp-menu .carril .punto { background: var(--c); width: 13px; height: 13px; border-radius: 50%; border: 1.6px solid #071a2b; }
+.desplegable { position: relative; }
+.desp-btn { gap: 8px; padding: 0 12px 0 14px; white-space: nowrap; }
+.desp-actual { display: inline-flex; align-items: center; gap: 7px; }
+.desp-actual .punto { background: var(--c); width: 13px; height: 13px; border-radius: 50%; border: 1.6px solid #071a2b; }
+.desp-flecha { width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 6px solid currentColor; opacity: .7; margin-left: 2px; }
+.desp-btn[aria-expanded="true"] .desp-flecha { transform: rotate(180deg); }
+.desp-menu { position: absolute; top: 48px; left: 0; z-index: 60; }
+.desp-menu .carril { flex-direction: column; align-items: stretch; height: auto; padding: 6px; gap: 4px; box-shadow: 0 10px 28px rgba(0,0,0,.35); }
+.desp-menu .carril .carril-btn { justify-content: flex-start; min-height: 40px; padding: 0 16px 0 12px; white-space: nowrap; }
+
+/* Cabecera en una fila (≥1241 px): modos, vía, lugar, tiempo y botones; sin fila de contexto */
 @media (min-width: 1241px) {
-    .barra-sup { grid-template-columns: auto auto 1fr auto; }
+    .barra-sup { grid-template-columns: auto auto auto 1fr auto; gap: 12px 14px; }
     .barra-sup .modos { justify-self: start; }
+    .barra-sus { display: none !important; }
     .barra-sup .acciones-sim { justify-self: end; gap: 8px; margin: 0; }
     .barra-sup .acciones-sim .transporte { gap: 8px; }
     .barra-sup .acciones-sim #btn-reiniciar { min-width: 40px; width: 40px; padding: 0; }
     .barra-sup .acciones-sim #btn-reiniciar .solo-ancho { display: none; }
+}
+@media (min-width: 1241px) and (max-width: 1499px) {
+    .barra-sup .btn-retos-txt { display: none; }
+    .barra-sup #btn-retos { min-width: 40px; width: 40px; padding: 0; }
+    .marca-sim h1 { font-size: 1.5rem; }
+    .barra-sup .modos .carril-btn { padding: 0 14px; }
+    .barra-sup .acciones-sim .transporte .carril-btn { min-width: 34px; padding: 0 6px; }
+}
+@media (min-width: 1241px) and (max-width: 1340px) {
+    .marca-sim h1 { font-size: 1.28rem; }
+    .barra-sup { gap: 12px 10px; padding-left: 12px; padding-right: 12px; }
+    .barra-sup .botones-sup { gap: 8px; }
 }
