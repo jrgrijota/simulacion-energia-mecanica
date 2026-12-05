@@ -1,7 +1,10 @@
 // ═══════════════════════════════════════════════════════════════════
 //  FÍSICA: MONTAÑA RUSA Y PÉNDULO
 //  Energía cinética, potencial y mecánica, con rozamiento opcional.
-//  No dibuja nada: sketch.js lee el estado y lo representa.
+//  No dibuja nada: escena.js lee el estado y lo representa.
+//  Cambios de la escena (2026-12-05): sin topes elásticos en los extremos
+//  (la velocidad inicial se limita para que la vagoneta nunca salga de la
+//  vía) y péndulo con clavo opcional.
 // ═══════════════════════════════════════════════════════════════════
 
 const GRAVEDADES = { tierra: 9.8, luna: 1.62, marte: 3.71, jupiter: 24.79 };
@@ -133,6 +136,14 @@ class Coaster {
 
     setProfile(key) { this.track = new Track(key); }
 
+    // Velocidad inicial máxima desde s0 para no pasar de la altura de los
+    // extremos de la vía (32 m) menos medio metro de margen.
+    vMaxSalida(s0) {
+        const hFin = Math.min(this.track.h[0], this.track.h[this.track.N]) - 0.5;
+        const h = this.track.geom(s0).h;
+        return Math.sqrt(Math.max(0, 2 * this.g * (hFin - h)));
+    }
+
     reset(s0, v0) {
         this.s = s0;
         this.v = v0;            // velocidad con signo a lo largo de la vía (m/s)
@@ -195,9 +206,10 @@ class Coaster {
         this.Q += fr * ds;
         this.distance += ds;
 
-        // Topes elásticos en los dos extremos de la vía.
-        if (sNew < 0) { sNew = -sNew; vNew = -vNew; }
-        if (sNew > this.track.length) { sNew = 2 * this.track.length - sNew; vNew = -vNew; }
+        // Sin topes: la escena limita v0 (vMaxSalida) para que la energía nunca
+        // supere la de los extremos de la vía. Por si acaso, se queda en el borde.
+        if (sNew < 0) { sNew = 0; vNew = 0; }
+        if (sNew > this.track.length) { sNew = this.track.length; vNew = 0; }
         this.s = sNew;
 
         // Corrección por energía: la rapidez sale del balance Em = E0 − Q, así
@@ -214,49 +226,68 @@ class Coaster {
 // ── Modelo del péndulo ───────────────────────────────────────────────
 // Péndulo simple (hilo inextensible y sin masa) con resistencia del aire
 // proporcional a la velocidad: F = −b·v. Potencia disipada: b·v².
+// Clavo opcional a media longitud, justo debajo del punto de suspensión: el
+// hilo se engancha en él cuando la bola pasa al lado contrario del que se
+// soltó, y entonces gira alrededor del clavo con la mitad de longitud. θ es
+// siempre el ángulo del tramo de hilo que sujeta la bola.
 class Pendulum {
     constructor() {
         this.L = 2; this.m = 1; this.g = 9.8; this.b = 0; this.friction = false;
-        this.reset(45 * Math.PI / 180);
+        this.clavo = false;
+        this.reset(-45 * Math.PI / 180);
     }
 
     reset(theta0) {
         this.theta = theta0;
+        this.lado0 = Math.sign(theta0) || -1;   // lado desde el que se suelta
         this.omega = 0;
         this.Q = 0;
         this.t = 0;
         this.E0 = this.ep();
     }
 
-    height() { return this.L * (1 - Math.cos(this.theta)); }
+    dClavo() { return this.L / 2; }
+    enClavo(th = this.theta) { return this.clavo && th !== 0 && Math.sign(th) !== this.lado0; }
+    Lef(th = this.theta) { return this.enClavo(th) ? this.L - this.dClavo() : this.L; }
+    height() { return this.Lef() * (1 - Math.cos(this.theta)); }
+    // Posición de la bola respecto al punto de suspensión (x a la derecha, y hacia abajo), en m
+    pos() {
+        const Le = this.Lef(), y0 = this.enClavo() ? this.dClavo() : 0;
+        return { x: Le * Math.sin(this.theta), y: y0 + Le * Math.cos(this.theta) };
+    }
     ep() { return this.m * this.g * this.height(); }
     em() { return this.E0 - this.Q; }
     ec() { return Math.max(0, this.em() - this.ep()); }
-    speed() { return Math.abs(this.omega) * this.L; }
+    speed() { return Math.abs(this.omega) * this.Lef(); }
     bEff() { return this.friction ? this.b : 0; }
 
-    deriv(th, om) {
-        return [om, -(this.g / this.L) * Math.sin(th) - (this.bEff() / this.m) * om];
+    deriv(th, om, Le) {
+        return [om, -(this.g / Le) * Math.sin(th) - (this.bEff() / this.m) * om];
     }
 
     step(dt) {
-        const th = this.theta, om = this.omega;
-        const k1 = this.deriv(th, om);
-        const k2 = this.deriv(th + k1[0] * dt / 2, om + k1[1] * dt / 2);
-        const k3 = this.deriv(th + k2[0] * dt / 2, om + k2[1] * dt / 2);
-        const k4 = this.deriv(th + k3[0] * dt, om + k3[1] * dt);
+        const th = this.theta, om = this.omega, Le = this.Lef(th);
+        const k1 = this.deriv(th, om, Le);
+        const k2 = this.deriv(th + k1[0] * dt / 2, om + k1[1] * dt / 2, Le);
+        const k3 = this.deriv(th + k2[0] * dt / 2, om + k2[1] * dt / 2, Le);
+        const k4 = this.deriv(th + k3[0] * dt, om + k3[1] * dt, Le);
         const thN = th + dt * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]) / 6;
         let omN = om + dt * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]) / 6;
 
         // Energía disipada en el paso (regla del trapecio sobre b·v²).
-        const b = this.bEff(), L2 = this.L * this.L;
-        this.Q += b * L2 * (om * om + omN * omN) / 2 * dt;
+        const b = this.bEff();
+        this.Q += b * Le * Le * (om * om + omN * omN) / 2 * dt;
         this.Q = Math.min(this.Q, this.E0);
         this.theta = thN;
 
+        // Al pasar por la vertical con el clavo puesto cambia el radio de giro:
+        // la rapidez no cambia, la velocidad angular sí (ω = v / L).
+        const LeN = this.Lef(thN);
+        if (LeN !== Le) omN *= Le / LeN;
+
         const ecT = this.em() - this.ep();
         if (ecT > 1e-9 * Math.max(this.E0, 1e-9) && Math.abs(omN) > 1e-4) {
-            omN = Math.sign(omN) * Math.sqrt(2 * ecT / (this.m * L2));
+            omN = Math.sign(omN) * Math.sqrt(2 * ecT / (this.m * LeN * LeN));
         }
         this.omega = omN;
         this.t += dt;
