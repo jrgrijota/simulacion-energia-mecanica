@@ -40,7 +40,7 @@ let VIA = null;                     // datos de la vía: punto más bajo y cimas
 
 // Colores de cada tema para lo que rodea a la escena (panel y gráficas)
 const TEMA_PROPIO = {
-    pizarra:   { emS: '#24323f', epS: '#1f6fc0', ecS: '#178a55', qS: '#d0661c', ecT: '#5ee89a', epT: '#7cc4ff', qT: '#ff9a5c', mut: '#b5d3ec', linea: '#2d6996', cursor: '#00c8ff', ejePapel: '#6f8aa1', eqT: '#dcebf6' },
+    pizarra:   { emS: '#24323f', epS: '#1f6fc0', ecS: '#178a55', qS: '#d0661c', ecT: '#63e77a', epT: '#6eaeff', qT: '#ff9a5c', mut: '#b5d3ec', linea: '#2d6996', cursor: '#00c8ff', ejePapel: '#6f8aa1', eqT: '#dcebf6' },
     dia:       { emS: '#24323f', epS: '#1f6fc0', ecS: '#178a55', qS: '#d0661c', ecT: '#137a4a', epT: '#1d64ad', qT: '#b04f12', mut: '#3f5f7a', linea: '#a9c6de', cursor: '#0369a1', ejePapel: '#6f8aa1', eqT: '#13304a' },
     marca:     { emS: '#1e293b', epS: '#1d4ed8', ecS: '#047857', qS: '#c2410c', ecT: '#047857', epT: '#1d4ed8', qT: '#c2410c', mut: '#475569', linea: '#cbd5e1', cursor: '#0369a1', ejePapel: '#94a3b8', eqT: '#1e293b' },
     contraste: { emS: '#ffffff', epS: '#33aaff', ecS: '#00ff88', qS: '#ffaa00', ecT: '#00ff88', epT: '#33aaff', qT: '#ffaa00', mut: '#dddddd', linea: '#ffff00', cursor: '#00ffff', ejePapel: '#ffffff', eqT: '#ffffff' },
@@ -373,7 +373,7 @@ function hudMovil() {
 const uE = (e) => S.modo === 'montana' ? f1(e / 1000, 1) + ' kJ' : f1(e, 2) + ' J';
 function estadoPanel() {
     const e = energias(), mon = S.modo === 'montana', mo = modelo();
-    const balance = i18n.t('Ec + Ep + E térmica = {t} (no cambia)', { t: uE(e.Tot) });
+    const balance = i18n.t('Em {em} + térmica {q} = {t}', { em: uE(e.Em), q: uE(e.Q), t: uE(e.Tot) });
     const sumaEm = e.Ep < 0 ? i18n.t('Em = Ec + Ep = {a} − {b} = {c}', { a: uE(e.Ec), b: uE(-e.Ep), c: uE(e.Em) }) : i18n.t('Em = Ec + Ep = {a} + {b} = {c}', { a: uE(e.Ec), b: uE(e.Ep), c: uE(e.Em) });
     const pierde = mon ? S.roz : S.aire;
     const tag2Roz = mon ? (S.roz ? i18n.t('rozamiento μ = {mu}', { mu: f1(S.mu, 2) }) : i18n.t('sin rozamiento')) : (S.aire ? i18n.t('con aire') : i18n.t('sin aire'));
@@ -491,9 +491,16 @@ function dibujarPanel() {
     });
     const xEm = x0 + (Math.max(0, e.Ep) + e.Ec) * esc;
     if (e.Q > (B - A) * 0.004) forma(`M${xEm} ${ty + 1}v28`, { s: INK, sw: 2.4 });
+    // raya entre la potencial y la cinética, para ver cómo se reparte la energía mecánica
+    const xPc = x0 + Math.max(0, e.Ep) * esc;
+    if (e.Ep > (B - A) * 0.004 && e.Ec > (B - A) * 0.004) forma(`M${xPc} ${ty + 3}v24`, { s: INK, sw: 2.2 });
     forma(R(bx, ty + 3, bw, 24, 6), { s: INK, sw: 2 });
     const xL = Math.max(bx + 40, Math.min(bx + bw - 40, (Math.min(x0, x0 + e.Ep * esc) + xEm) / 2));
-    T(xL, ty + 21, 'Em ' + uE(e.Em), { fs: 15, w: 700, a: 'middle', c: '#fff', borde: INK, bw: 3.5 });
+    // dentro de cada tramo, su nombre (si cabe): así se ve cómo se reparte la energía mecánica
+    void xL;
+    const wP = Math.max(0, e.Ep) * esc, wC = e.Ec * esc;
+    if (wP > 34) T(x0 + wP / 2, ty + 20.5, 'Ep', { fs: 15, w: 700, a: 'middle', c: INK });
+    if (wC > 34) T(x0 + wP + wC / 2, ty + 20.5, 'Ec', { fs: 15, w: 700, a: 'middle', c: INK });
     T(Rr, ty + 21, uE(e.Tot), { fs: 16, w: 700, a: 'end', c: THEME.text });
     eqLin.forEach((l, i) => T(px, ey0 + i * 24, l, { fs: 16.5, w: 600, c: THEME.eqT }));
 }

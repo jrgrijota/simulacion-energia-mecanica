@@ -11,7 +11,7 @@ const CO = {
     ink: '#071a2b', cyan: '#00c8ff', txt: '#eef7ff', mut: '#b5d3ec', cam: '#ffd84a',
     headBg: '#0e2238', headEdge: '#9fb9cc',
     // energías: cinética verde (como la velocidad), potencial azul cielo (como la altura), térmica naranja, mecánica blanca
-    Ec: '#5ee89a', Ep: '#7cc4ff', Q: '#ff9a5c', Em: '#ffffff',
+    Ec: '#63e77a', Ep: '#4a94ff', Q: '#ff9a5c', Em: '#ffffff',
     Ecp: '#178a55', Epp: '#1f6fc0', Qp: '#d0661c', Emp: '#24323f',
 };
 const INK = CO.ink;
