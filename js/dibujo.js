@@ -369,9 +369,6 @@ function fondoJupiter() {
     });
     // remolinos y la gran mancha
     [[150, 120, 34], [360, 300, 26], [80, 350, 22], [500, 70, 20]].forEach(([x, y, r]) => { elip_(x, y, r, r * 0.38, { f: '#f4e6c8', op: 0.4 }); elip_(x, y, r * 0.5, r * 0.18, { f: '#b97a50', op: 0.5 }); });
-    elip_(650, 250, 112, 58, { f: '#efe0bd', op: 0.55 });
-    elip_(650, 250, 96, 48, { f: '#a94a34' }); elip_(650, 250, 72, 34, { f: '#c2603e' }); elip_(650, 250, 44, 19, { f: '#d5825a' }); elip_(650, 250, 18, 7, { f: '#e6a57c' });
-    forma('M562 250q30 -40 90 -38M738 250q-30 40 -90 38', { s: '#f4e6c8', sw: 1.6, op: 0.4, lc: 'round' });
     rect_(0, 0, SW, SH, 0, { f: 'g:veloJup' });
     estrellas(18, 5, 46, 0.6);
     circ_(240, 46, 7, { f: '#f0e2a0' }); circ_(238, 44, 2, { f: '#c9a23a', op: 0.6 });     // Ío
@@ -579,6 +576,31 @@ function vistaLugar(lugar, x, y, w, h) {
         rect_(x, yh + 6, w, y + h - yh, 0, { f: '#1b4430' });
     }
 }
+// Cartel de viaje «Welcome to Jupiter» (en el módulo de Júpiter no hay ventana)
+function cartelJupiter() {
+    const x = 540, y = 96, w = 146, h = 196;
+    rect_(x + 4, y + 5, w, h, 4, { f: INK, op: 0.45 });
+    rect_(x, y, w, h, 4, { f: '#f1e4c6', s: INK, sw: 2.4 });
+    recortar(R(x + 8, y + 8, w - 16, h - 16, 2), () => {
+        rect_(x + 8, y + 8, w - 16, h - 16, 0, { f: '#14234a' });
+        estrellas(26, 12, 90, 0.9, x + 8, w - 16, y + 8);
+        // el planeta, con sus bandas, asomando por abajo
+        const px = x + w / 2, py = y + 150, pr = 74;
+        recortar(E(px, py, pr, pr), () => {
+            ['#c59a6c', '#e3c79c', '#b97a50', '#efe0bd', '#c9895c', '#e3c79c', '#a8643f'].forEach((c, i) => rect_(px - pr, py - pr + i * 17, 2 * pr, 18, 0, { f: c }));
+            for (let i = 1; i < 7; i++) forma(`M${px - pr} ${py - pr + i * 17}q18 ${i % 2 ? 4 : -4} 37 0t37 0t37 0t37 0`, { s: '#fff', sw: 1, op: 0.3 });
+            circ_(px + 40, py - 30, pr * 1.1, { f: '#14234a', op: 0.3 });
+        });
+        circ_(px, py, pr, { s: '#f1e4c6', sw: 1.4, op: 0.6 });
+        circ_(x + 34, y + 62, 4, { f: '#f0e2a0' }); circ_(x + 112, y + 74, 2.6, { f: '#e6edf2' });
+        // cohete pequeño con su estela
+        forma(`M${x + 30} ${y + 112}q30 -34 76 -42`, { s: '#f1e4c6', sw: 1.4, dash: [2, 4], op: 0.8 });
+        grupo({ x: x + 110, y: y + 69, rot: 1.25 }, () => { forma('M0 -9q5 5 5 12h-10q0 -7 5 -12z', { f: '#f1e4c6' }); forma('M-5 3l-4 5h4zM5 3l4 5h-4z', { f: '#e8463b' }); });
+    });
+    T(x + w / 2, y + 30, 'WELCOME TO', { fs: 12, w: 700, a: 'middle', c: '#f1e4c6', fija: true });
+    T(x + w / 2, y + 52, 'JUPITER', { fs: 24, w: 700, a: 'middle', c: '#ffd23f', fija: true });
+    [[10, 10], [w - 10, 10], [10, h - 10], [w - 10, h - 10]].forEach(([dx, dy]) => circ_(x + dx, y + dy, 2.4, { f: '#c4d3df', s: INK, sw: 1 }));
+}
 function ventanaLab(lugar) {
     if (lugar === 'tierra') {
         const x = 524, y = 112, w = 172, h = 148;
@@ -653,7 +675,8 @@ function fondoLab(lugar = 'tierra') {
         // enchufe
         rect_(742, 356, 26, 26, 4, { f: '#dfe8ef', s: INK, sw: 1.6 }); circ_(751, 369, 1.8, { f: INK }); circ_(759, 369, 1.8, { f: INK });
     }
-    ventanaLab(lugar); pizarraLab(lugar);
+    if (lugar === 'jupiter') cartelJupiter(); else ventanaLab(lugar);
+    pizarraLab(lugar);
     // viga de acero en doble T y mordaza con tornillo que sujeta el hilo
     rect_(0, 12, SW, 9, 0, { f: 'g:viga', s: INK, sw: 2 });
     rect_(0, 21, SW, 24, 0, { f: '#52677b', s: INK, sw: 2 });
