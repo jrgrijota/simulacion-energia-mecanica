@@ -236,15 +236,17 @@ function selloActivo() { return S.sello && S.tm < S.sello.hasta ? S.sello : null
 function rotuloLugar() { return i18n.t(LUGARES[S.lugar]) + ' · g = ' + f1(g(), S.lugar === 'luna' ? 2 : 1) + ' m/s²'; }
 function avisoJupiter(y) {
     if (S.lugar !== 'jupiter') return;
-    const t = i18n.t('Júpiter no tiene suelo: imagina esto en una plataforma entre sus nubes');
+    const t = i18n.t(KT > 1 ? 'Júpiter no tiene suelo: es una plataforma entre nubes' : 'Sin suelo: una plataforma entre las nubes');
     const fs = 14 * KT, w = ancho(t, fs, 600, true) + 28 * KT, h = 26 * KT;
-    forma(R(SW / 2 - w / 2, y - h / 2, w, h, h / 2), { f: '#06182a', op: 0.82, s: '#d8b48a', sw: 1.6 });
-    T(SW / 2, y + letraLegible(fs) * 0.36, t, { fs, w: 600, a: 'middle', c: '#f3dfc4', sys: true });
+    const xc = KT > 1 ? SW / 2 : SW - 12 - w / 2;      // a la derecha: no tapa el rótulo de h = 0
+    forma(R(xc - w / 2, y - h / 2, w, h, h / 2), { f: '#06182a', op: 0.82, s: '#d8b48a', sw: 1.6 });
+    T(xc, y + letraLegible(fs) * 0.36, t, { fs, w: 600, a: 'middle', c: '#f3dfc4', sys: true });
 }
 function dibujarMundoMontana() {
     const key = S.via, e = energias(), x = coaster.track.xAt(coaster.s), h = coaster.height();
-    capa('parque', 0, 0, SW, SH, [key, S.carrera].join('|'), () => {
-        fondoParque();
+    LUGAR_DIB = S.lugar;
+    capa('parque', 0, 0, SW, SH, [key, S.carrera, S.lugar].join('|'), () => {
+        fondoParque(S.lugar);
         if (S.carrera) via(key, { dy: -34, atras: true });
         via(key);
     });
@@ -275,7 +277,7 @@ function dibujarMundoMontana() {
     if (S.vector && coaster.speed() > 0.05) {
         const geo = coaster.track.geom(coaster.s), d = Math.sign(coaster.v), L = coaster.speed() * 4.2;
         const ux = geo.cos * d, uy = -geo.sin * d, ox = X - geo.sin * 22, oy = Y - geo.cos * 22 - 3;
-        flecha(ox, oy, ox + ux * L, oy + uy * L, CO.Ec, 4, 13, true);
+        vectorV(ox, oy, ux * L, uy * L, coaster.speed() * ux, -coaster.speed() * uy, 1);
     }
     if (S.carrera) {
         etiqueta(X + 122 * KT, cy(0) - 62, i18n.t('{m} kg · vía de atrás', { m: masaRival() }), '#a9cbff');
@@ -287,7 +289,7 @@ function dibujarMundoMontana() {
     // rótulo y lecturas
     const roz = S.roz ? i18n.t('con rozamiento μ = {mu}', { mu: f1(S.mu, 2) }) : i18n.t('sin rozamiento');
     rotuloEsc(84, 10, KT > 1 ? rotuloLugar() : rotuloLugar() + ' · ' + roz + ' · ' + i18n.t('estela cada 0,4 s'));
-    if (KT === 1) { lectura(470, 54, 't', f1(coaster.t, 2) + ' s', CO.mut); lectura(638, 54, 'v', f1(coaster.speed()) + ' m/s', CO.Ec); }
+    if (KT === 1) { cronometro(470, 58, f1(coaster.t, 2) + ' s'); velocimetro(638, 58, f1(coaster.speed()) + ' m/s'); }
     avisoJupiter(SH - 14 * KT);
     const se = selloActivo();
     if (se) selloPapel(X < 430 ? 470 : 140, Y < 260 ? 300 : 150, se.tit, se.sub, se.t0);
@@ -298,7 +300,9 @@ function dibujarMundoMontana() {
 const KPend = () => LPX / S.L;
 function dibujarMundoPendulo() {
     const KP = KPend(), YB0 = PY0 + LPX, YB = (hh) => YB0 - hh * KP, XB = (xx) => PX0 + xx * KP;
-    capa('lab', 0, 0, SW, SH, 'lab', () => { fondoLab(); transportador(); });
+    capa('lab', 0, 0, SW, SH, 'lab|' + S.lugar, () => { fondoLab(S.lugar); transportador(); });
+    // los instrumentos cuelgan de la pared: la bola pasa por delante
+    if (KT === 1) { cronometro(18, 132, f1(pend.t, 2) + ' s', true); velocimetro(18, 216, f1(pend.speed(), pend.speed() < 10 ? 2 : 1) + ' m/s', true); }
     const th0 = S.lado * S.angEf * Math.PI / 180, h0 = S.L * (1 - Math.cos(th0)), x0 = S.L * Math.sin(th0);
     const hTope = Math.min(S.L, Math.max(0.55 * S.L, h0 * 1.15));
     reglaPend(790, YB0, KP, hTope, S.hrefP);
@@ -328,10 +332,10 @@ function dibujarMundoPendulo() {
     const p = pend.pos(), bx = PX0 + p.x * KP, by = PY0 + p.y * KP, yc = PY0 + r * KP;
     forma(pend.enClavo() ? `M${PX0} ${PY0}L${PX0} ${yc}L${bx} ${by}` : `M${PX0} ${PY0}L${bx} ${by}`, { s: '#f4efe2', sw: 2, lj: 'round' });
     circ_(PX0, PY0, 5, { f: '#c4d3df', s: INK, sw: 2 });
-    if (S.clavo) { clavoD(PX0, yc); etiqueta(PX0 + sg * 62, yc, i18n.t('clavo'), '#ffd23f', 'middle', 15); }
+    if (S.clavo) { clavoD(PX0, yc); etiqueta(PX0 + sg * 96, yc, i18n.t('clavo a {d} m', { d: f1(r) }), '#ffd23f', 'middle', 15); }
     // bola soltada (tenue) y bola actual
-    grupo({ op: 0.35 }, () => bola(XB(x0), PY0 + S.L * Math.cos(th0) * KP, rB));
-    etiqueta(XB(x0), PY0 + S.L * Math.cos(th0) * KP - rB - 22, i18n.t('soltada a {a}°', { a: Math.round(S.angEf) }), '#dcebf6', 'middle', 15);
+    grupo({ op: 0.35 }, () => bola(XB(x0), PY0 + S.L * Math.cos(th0) * KP, rB, th0));
+    etiqueta(XB(x0), PY0 + S.L * Math.cos(th0) * KP + (S.L * Math.cos(th0) * KP < 80 ? rB + 24 : -rB - 22), i18n.t('soltada a {a}°', { a: Math.round(S.angEf) }), '#dcebf6', 'middle', 15);
     // altura de la bola hasta la línea h = 0 (y, en el momento clave, también la de salida)
     const marcas = [[bx, by, pend.height()]];
     if (vivo('vuelta', 3.2) && S.ev.clavo) marcas.push([XB(x0), PY0 + S.L * Math.cos(th0) * KP, h0]);
@@ -340,20 +344,16 @@ function dibujarMundoPendulo() {
         forma(`M${mx} ${my + rB + 2}V${yRef}`, { s: CO.Ep, sw: 2.2, dash: [5, 4] });
         etiqueta(mx, (my + yRef) / 2 + 12, 'h = ' + f1(hh - S.hrefP, 2) + ' m', CO.Ep);
     });
-    bola(bx, by, rB);
+    bola(bx, by, rB, pend.enClavo() ? Math.atan2(bx - PX0, by - yc) : pend.theta);
     if (S.vectorP && pend.speed() > 0.02) {
         const Le = pend.Lef(), d = Math.sign(pend.omega), ux = Math.cos(pend.theta) * d, uy = -Math.sin(pend.theta) * d;
         const Lv = Math.min(150, pend.speed() * KP * 0.35 + 12);
-        flecha(bx + ux * (rB + 2), by + uy * (rB + 2), bx + ux * (rB + Lv), by + uy * (rB + Lv), CO.Ec, 4, 13, true);
+        vectorV(bx + ux * (rB + 2), by + uy * (rB + 2), ux * Lv, uy * Lv, pend.speed() * ux, -pend.speed() * uy, 2);
         void Le;
     }
     // rótulo y lecturas
-    const extra = [rotuloLugar(), 'L = ' + f1(S.L) + ' m', 'm = ' + f1(S.mp) + ' kg'];
-    if (S.clavo) extra.push(i18n.t('clavo a {d} m', { d: f1(r) }));
-    extra.push(S.aire ? i18n.t('con aire b = {b} kg/s', { b: f1(S.b, 2) }) : i18n.t('sin aire'));
-    extra.push(i18n.t('estela cada 0,1 s'));
-    rotuloEsc(16, 62, KT > 1 ? rotuloLugar() : extra.join(' · '));
-    if (KT === 1) { lectura(16, 104, 't', f1(pend.t, 2) + ' s', CO.mut); lectura(16, 174, 'v', f1(pend.speed(), pend.speed() < 10 ? 2 : 1) + ' m/s', CO.Ec); }
+    const extra = [rotuloLugar(), S.aire ? i18n.t('con aire b = {b} kg/s', { b: f1(S.b, 2) }) : i18n.t('sin aire')];
+    rotuloEsc(16, 60, KT > 1 ? rotuloLugar() : extra.join(' · '));
     avisoJupiter(SH - 14 * KT);
     const se = selloActivo();
     if (se) selloPapel(470, 130, se.tit, se.sub, se.t0);
@@ -460,7 +460,10 @@ function dibujarPanel() {
     const fs = m ? 17 : 18, lead = m ? 24 : 25;
     const lin = partir(st.msg, an, { fs, w: 500 });
     lin.forEach((l, i) => T(px, P.y + 86 + i * lead, l, { fs, w: 500, c: THEME.text }));
-    let by = P.y + 86 + lin.length * lead - 6;
+    // Las barras van ancladas abajo: no se mueven aunque el texto de arriba tenga más o menos líneas
+    const eqLin = []; st.eq.forEach(q => partir(q, an, { fs: 16.5, w: 600 }).forEach(l => eqLin.push(l)));
+    const ey0 = P.y + P.h - 22 - (eqLin.length - 1) * 24, ty = ey0 - (m ? 58 : 56);
+    let by = ty - 3 * 28 - 4 - 10;
     forma(`M${px} ${by}H${Rr}`, { s: THEME.linea, sw: 1.4 }); by += 10;
     // barras: cinética, potencial, térmica y total apilada
     const bx = px + (m ? 96 : 104), bw = Rr - bx - (m ? 84 : 96), { A, B } = escalaBarras(e), esc = bw / (B - A), x0 = bx - A * esc;
@@ -477,7 +480,6 @@ function dibujarPanel() {
         }
         T(Rr, yy + 19, uE(v), { fs: 16, w: 700, a: 'end', c: THEME.text });
     });
-    const ty = by + 3 * 28 + 4;
     T(px, ty + 21, i18n.t('Total'), { fs: 16, w: 700, c: THEME.text });
     forma(R(bx - 2, ty + 1, bw + 4, 28, 8), { f: INK });
     recortar(R(bx, ty + 3, bw, 24, 6), () => {
@@ -493,8 +495,7 @@ function dibujarPanel() {
     const xL = Math.max(bx + 40, Math.min(bx + bw - 40, (Math.min(x0, x0 + e.Ep * esc) + xEm) / 2));
     T(xL, ty + 21, 'Em ' + uE(e.Em), { fs: 15, w: 700, a: 'middle', c: '#fff', borde: INK, bw: 3.5 });
     T(Rr, ty + 21, uE(e.Tot), { fs: 16, w: 700, a: 'end', c: THEME.text });
-    let ey = ty + (m ? 58 : 56);
-    st.eq.forEach(q => partir(q, an, { fs: 16.5, w: 600 }).forEach(l => { T(px, ey, l, { fs: 16.5, w: 600, c: THEME.eqT }); ey += 24; }));
+    eqLin.forEach((l, i) => T(px, ey0 + i * 24, l, { fs: 16.5, w: 600, c: THEME.eqT }));
 }
 
 // ═════════ GRÁFICAS (siempre visibles, en papel) ═════════
