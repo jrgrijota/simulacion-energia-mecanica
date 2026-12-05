@@ -954,3 +954,16 @@ function colocarSello() {
         ['left', 'top', 'right', 'bottom', 'transform'].forEach(k => { a.style[k] = ''; });
     }
 }
+
+// Ajuste propio (como en Arquímedes): deja 14 px abajo en vez de 40 para que la escena
+// ocupe el hueco inferior de la ventana. Sustituye al de arranque-comun.js.
+function ajustarEscena(cv) {
+    if (ESC_MOVIL) { encajarEscena(cv, CV_W, CV_H, ESC_MOVIL); return; }
+    const esc = document.getElementById('escena'), main = esc.parentElement, cs = getComputedStyle(main);
+    const w = main.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const top = esc.getBoundingClientRect().top + window.scrollY;
+    const s = Math.max(0.2, Math.min(w / CV_W, (window.innerHeight - top - 14) / CV_H));
+    esc.style.width = Math.floor(CV_W * s) + 'px';
+    esc.style.setProperty('--u', s + 'px');
+    cv.style.width = '100%'; cv.style.height = 'auto';
+}
