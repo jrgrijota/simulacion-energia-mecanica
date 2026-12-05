@@ -39,7 +39,8 @@ Object.assign(GR, {
     cieloMarte:['l', [0, 0, 0, 1], [[0, '#3b2a33'], [0.4, '#8a5444'], [0.78, '#c58a66'], [1, '#b9b3bb']]],
     solMarte: ['r', [0.5, 0.5, 0.5], [[0, 'rgba(214,234,255,.95)'], [0.3, 'rgba(160,200,245,.45)'], [1, 'rgba(150,190,240,0)']]],
     suMarte:  ['l', [0, 0, 0, 1], [[0, '#b5573a'], [0.3, '#8a3d28'], [1, '#5a2518']]],
-    veloJup:  ['l', [0, 0, 0, 1], [[0, 'rgba(8,16,40,.6)'], [0.3, 'rgba(13,27,58,.3)'], [1, 'rgba(13,27,58,.38)']]],
+    cieloJup: ['l', [0, 0, 0, 1], [[0, '#070b1c'], [0.5, '#2a2440'], [0.8, '#8a5a52'], [1, '#e0a878']]],
+    solJup:   ['r', [0.5, 0.5, 0.5], [[0, 'rgba(255,236,200,.75)'], [0.25, 'rgba(255,200,150,.3)'], [1, 'rgba(255,180,130,0)']]],
     plataforma:['l', [0, 0, 0, 1], [[0, '#6b7b8a'], [0.35, '#3e4a57'], [1, '#232c36']]],
     acero:    ['l', [0, 0, 1, 0], [[0, '#8a97a3'], [0.3, '#f2f6f9'], [0.6, '#aab6c0'], [1, '#5d6a76']]],
     cereza:   ['l', [0, 0, 0, 1], [[0, '#ff5a4d'], [0.5, '#c81e24'], [1, '#7d0f16']]],
@@ -348,32 +349,40 @@ function fondoMarte() {
     [[60, 14], [200, 24], [350, 14], [540, 22], [640, 12], [830, 20]].forEach(([x, dy], i) => forma(`M${x} ${YH0 + 10 + dy}q${4 + i % 3} -9 12 -6q7 0 7 6z`, { f: '#7a3626', s: '#3b1f1c', sw: 1 }));
     forma(`M0 ${YH0 + 22}q60 -5 120 0q70 5 140 0q80 -5 160 0q70 5 150 0q80 -5 160 0q80 4 150 0`, { s: '#d98a62', sw: 1.2, op: 0.35 });
 }
-function globoJ(x, y, s) {
-    grupo({ x, y, s, op: 0.9 }, () => {
-        forma('M-16 20L-5 46M16 20L5 46', { s: '#1b2233', sw: 1.2 });
-        elip_(0, 0, 30, 24, { f: '#33405c', s: '#1b2233', sw: 1.6 });
-        forma('M-30 0q30 12 60 0M-12 -22q-8 22 0 45M12 -22q8 22 0 45', { s: '#1b2233', sw: 1, op: 0.7 });
-        elip_(-9, -9, 9, 5, { f: '#fff', op: 0.14 });
-        rect_(-9, 46, 18, 9, 2, { f: '#1b2233' }); rect_(-5, 48, 4, 3, 0.5, { f: '#ffe28a' }); rect_(2, 48, 4, 3, 0.5, { f: '#ffe28a' });
+// Las cuatro lunas grandes: Ío (amarilla), Europa (blanca), Ganimedes (parda) y Calisto (oscura), en fase
+function lunasJ(xs) {
+    const L = [['#f0df8a', '#c9a23a', 15], ['#eef3f6', '#b9c7d2', 10], ['#c9b8a0', '#8a7a66', 19], ['#8d8478', '#5a544c', 13]];
+    xs.forEach(([x, y, k = 1], i) => {
+        const [c, c2, r0] = L[i], r = r0 * k;
+        circ_(x, y, r + 9 * k, { f: c, op: 0.1 });
+        recortar(E(x, y, r, r), () => {
+            circ_(x, y, r, { f: c });
+            [[-0.3, 0.2, 0.25], [0.35, -0.3, 0.18], [0.1, 0.5, 0.14], [-0.45, -0.35, 0.12], [-0.1, -0.1, 0.09]].forEach(([dx, dy, rr]) => circ_(x + r * dx, y + r * dy, r * rr, { f: c2, op: 0.7 }));
+            if (i === 1) forma(`M${x - r} ${y - r * 0.2}q${r} ${r * 0.5} ${2 * r} ${-r * 0.1}M${x - r * 0.6} ${y + r * 0.8}q${r * 0.5} ${-r} ${r * 1.4} ${-r * 1.2}`, { s: '#b9856a', sw: 0.9, op: 0.7 });   // grietas de Europa
+            circ_(x + r * 0.55, y + r * 0.1, r * 1.05, { f: '#050a18', op: 0.55 });
+        });
     });
 }
+// Banco de nubes: cúmulos con el borde iluminado por el Sol bajo
+function nubeJ(x, y, s, c, luz) {
+    const d = `M${x - 60 * s} ${y}q${-4 * s} ${-22 * s} ${22 * s} ${-22 * s}q${8 * s} ${-22 * s} ${34 * s} ${-12 * s}q${16 * s} ${-18 * s} ${36 * s} ${2 * s}q${26 * s} ${-4 * s} ${28 * s} ${32 * s}`;
+    forma(d + 'z', { f: c });
+    if (luz) forma(d, { s: luz, sw: 1.6, op: 0.55, lj: 'round' });
+}
+// Júpiter no tiene suelo: la «superficie» son las cimas de las nubes, al atardecer, con sus lunas en el cielo
 function fondoJupiter() {
-    // bandas de nubes, con el borde ondulado
-    const b = [[0, '#6f4a3a'], [52, '#c59a6c'], [96, '#e3c79c'], [150, '#a8643f'], [214, '#d9b88a'], [262, '#efe0bd'], [318, '#b97a50'], [372, '#8a5238'], [420, '#c9a274']];
-    rect_(0, 0, SW, SH, 0, { f: b[0][1] });
-    b.slice(1).forEach(([y, c], i) => {
-        let d = `M0 ${y}`;
-        for (let x = 0; x <= SW; x += 44) d += `Q${x + 22} ${y + (i % 2 ? 9 : -9) * ((x / 44) % 2 ? 1 : -1)} ${x + 44} ${y}`;
-        forma(d + `V${SH}H0z`, { f: c });
-        forma(d, { s: '#fff', sw: 1.2, op: 0.18 });
-    });
-    // remolinos y la gran mancha
-    [[150, 120, 34], [360, 300, 26], [80, 350, 22], [500, 70, 20]].forEach(([x, y, r]) => { elip_(x, y, r, r * 0.38, { f: '#f4e6c8', op: 0.4 }); elip_(x, y, r * 0.5, r * 0.18, { f: '#b97a50', op: 0.5 }); });
-    rect_(0, 0, SW, SH, 0, { f: 'g:veloJup' });
-    estrellas(18, 5, 46, 0.6);
-    circ_(240, 46, 7, { f: '#f0e2a0' }); circ_(238, 44, 2, { f: '#c9a23a', op: 0.6 });     // Ío
-    circ_(410, 30, 4.5, { f: '#e6edf2' });                                                  // Europa
-    globoJ(150, 262, 1); globoJ(486, 356, 0.7); globoJ(800, 150, 0.55);
+    rect_(0, 0, SW, SH, 0, { f: 'g:cieloJup' }); estrellas(110, 31, 250, 0.9);
+    circ_(96, 392, 190, { f: 'g:solJup' }); circ_(96, 392, 5, { f: '#fff6e0' });      // el Sol, pequeño y lejano
+    lunasJ([[300, 104, 1.45], [506, 214, 1.2], [650, 196, 1.75], [744, 262, 1.15]]);
+    // torres de nubes lejanas y tres bancos, del más oscuro al más claro
+    forma('M0 372q30 -40 80 -34q20 -44 70 -30q30 -10 44 20q40 -6 50 44zM610 376q16 -50 70 -42q26 -40 74 -18q40 -14 56 26q40 0 70 34z', { f: '#5e3a3c' });
+    [[60, 384, 1.5, '#7a4c40'], [300, 376, 1.8, '#855442'], [560, 388, 1.6, '#7a4c40'], [800, 376, 1.7, '#855442']].forEach(a => nubeJ(...a, '#e0a878'));
+    rect_(0, 382, SW, 100, 0, { f: '#7a4c40' });
+    [[150, 424, 1.7, '#b9805a'], [430, 418, 1.9, '#c08a60'], [700, 428, 1.8, '#b9805a'], [-10, 434, 1.2, '#c08a60'], [900, 430, 1.3, '#c08a60']].forEach(a => nubeJ(...a, '#f3d2a2'));
+    rect_(0, 422, SW, 60, 0, { f: '#b9805a' });
+    forma('M0 440q110 -10 220 0t220 0t220 0t220 0', { s: '#f3d2a2', sw: 1.2, op: 0.25 });
+    [[80, 468, 1.5, '#e9cfa4'], [330, 464, 1.7, '#f0dcb4'], [600, 470, 1.6, '#e9cfa4'], [840, 464, 1.4, '#f0dcb4']].forEach(a => nubeJ(...a, '#fff6e0'));
+    rect_(0, 464, SW, 20, 0, { f: '#e9cfa4' });
     // plataforma flotante: cubierta de rejilla con franja de aviso y luces
     const yb = YH0 + 8;
     rect_(0, yb, SW, SH - yb, 0, { f: 'g:plataforma' });
@@ -383,12 +392,12 @@ function fondoJupiter() {
     recortar(R(0, yb, SW, 8, 0), () => { let d = ''; for (let x = -10; x < SW; x += 22) d += `M${x} ${yb + 9}l10 -10`; forma(d, { s: INK, sw: 5 }); });
     forma(`M0 ${yb}H${SW}M0 ${yb + 8}H${SW}`, { s: INK, sw: 1.6 });
     let bar = `M0 ${yb - 16}H${SW}`; for (let x = 20; x < SW; x += 60) bar += `M${x} ${yb}v-16`;
-    forma(bar, { s: '#c4d3df', sw: 2, op: 0.55 });
+    forma(bar, { s: '#c4d3df', sw: 2, op: 0.45 });
     for (let x = 50; x < SW; x += 120) { circ_(x, yb + 18, 7, { f: '#8fe3ff', op: 0.2 }); circ_(x, yb + 18, 2.6, { f: '#8fe3ff' }); }
 }
 function fondoParque(lugar) {
     ({ tierra: fondoTierra, luna: fondoLuna, marte: fondoMarte, jupiter: fondoJupiter }[lugar] || fondoTierra)();
-    bombillas(-10, 30, 300, 22, 30, 9); bombillas(560, 26, 890, 36, 30, 9);
+    if (lugar !== 'jupiter') { bombillas(-10, 30, 300, 22, 30, 9); bombillas(560, 26, 890, 36, 30, 9); }   // en Júpiter, sin guirnaldas
 }
 
 // ═════════ VÍA: raíl rojo, espina gris, montantes y torres de celosía ═════════
@@ -743,3 +752,4 @@ function reglaPend(X, yB, KP, hTope, href = 0) {
     for (let i = n0; i <= n1; i++) if (esGrueso(i)) T(X + 27, yB - i * paso * KP + 5, f1(i * paso - href, dec), { fs: 12, w: 700, a: 'end', c: INK, sys: true, fija: true });
     etiqueta(X + 15, yTop - 22, 'h (m)', '#ffd23f', 'middle', 14);
 }
+
