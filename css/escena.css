@@ -132,3 +132,13 @@ body:not(.theme-contrast):not(.theme-marca) .barra-sup .theme-panel { top: 50px;
     .sw-con-sl { flex: 1 1 100%; }
     .sw-con-sl .sl-mini { flex: 1; width: auto; }
 }
+
+/* Pausa, paso, ritmo y Reiniciar en la cabecera (≥1241 px): no gastan franja */
+@media (min-width: 1241px) {
+    .barra-sup { grid-template-columns: auto auto 1fr auto; }
+    .barra-sup .modos { justify-self: start; }
+    .barra-sup .acciones-sim { justify-self: end; gap: 8px; margin: 0; }
+    .barra-sup .acciones-sim .transporte { gap: 8px; }
+    .barra-sup .acciones-sim #btn-reiniciar { min-width: 40px; width: 40px; padding: 0; }
+    .barra-sup .acciones-sim #btn-reiniciar .solo-ancho { display: none; }
+}

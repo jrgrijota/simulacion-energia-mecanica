@@ -403,15 +403,16 @@ function estadoPanel() {
             let msg;
             if (S.carrera) { const m2 = masaRival(), r_ = m2 / S.m;
                 const cuanta = r_ === 2 ? i18n.t('el doble de energía') : r_ > 1 ? i18n.t('{n} veces más energía', { n: f1(r_, Number.isInteger(r_) ? 0 : 1) }) : i18n.t('menos energía');
-                msg = i18n.t('La energía potencial perdida al bajar se ha convertido en cinética. La de {m2} kg tiene {k} ({e}), pero va igual de rápido: la masa se anula.', { m2, k: cuanta, e: uE(rival.ec()) }); }
+                msg = i18n.t('La energía potencial perdida al bajar se ha convertido en cinética. La de {m2} kg tiene {k} ({e}), pero va igual de rápido: la masa se anula.', { m2, k: cuanta, e: uE(rival.ec()) })
+                if (S.roz) msg = i18n.t('Van igual de rápido.') + ' ' + fraseRozCarrera(); }
             else msg = S.roz ? i18n.t('En el punto más bajo va más rápido que en ningún otro sitio: la energía potencial perdida es ahora cinética, menos la que el rozamiento ha pasado a térmica.')
                              : i18n.t('En el punto más bajo va más rápido que en ningún otro sitio: toda la energía potencial perdida al bajar es ahora cinética.');
             return { k: 'fondo', tag: i18n.t('MÁXIMA VELOCIDAD'), col: CO.Ec, tag2: i18n.t('punto más bajo · h = {h} m', { h: f1(hh - S.href, hh - S.href === 0 ? 0 : 1) }), msg, eq: [S.roz ? balance : vEq] };
         }
         const baja = coaster.v * coaster.track.geom(coaster.s).sin < 0;
-        const cola = S.carrera ? ' ' + i18n.t('Las dos van juntas: la de {m} kg tiene más energía, pero también más masa que mover.', { m: Math.max(S.m, masaRival()) }) : pierde ? ' ' + i18n.t('El rozamiento va pasando energía a térmica.') : '';
-        if (baja) return { k: 'baja', tag: i18n.t('BAJANDO'), col: CO.Ec, tag2: 'Ep → Ec', msg: i18n.t('Pierde altura y gana velocidad: la energía potencial se convierte en cinética.') + cola, eq: [S.roz ? balance : sumaEm] };
-        return { k: 'sube', tag: i18n.t('SUBIENDO'), col: CO.Ep, tag2: 'Ec → Ep', msg: i18n.t('Gana altura y pierde velocidad: la energía cinética se convierte en potencial.') + cola, eq: [S.roz ? balance : sumaEm] };
+        const cola = S.carrera ? ' ' + (S.roz ? fraseRozCarrera() : i18n.t('Las dos van juntas: la de {m} kg tiene más energía, pero también más masa que mover.', { m: Math.max(S.m, masaRival()) })) : pierde ? ' ' + i18n.t('El rozamiento va pasando energía a térmica.') : '';
+        if (baja) return { k: 'baja', tag: i18n.t('BAJANDO'), col: CO.Ec, tag2: 'Ep → Ec', msg: S.carrera && S.roz ? fraseRozCarrera() : i18n.t('Pierde altura y gana velocidad: la energía potencial se convierte en cinética.') + cola, eq: [S.roz ? balance : sumaEm] };
+        return { k: 'sube', tag: i18n.t('SUBIENDO'), col: CO.Ep, tag2: 'Ec → Ep', msg: S.carrera && S.roz ? fraseRozCarrera() : i18n.t('Gana altura y pierde velocidad: la energía cinética se convierte en potencial.') + cola, eq: [S.roz ? balance : sumaEm] };
     }
     // Péndulo
     const hh = pend.height(), epEq = i18n.t('Ep = m·g·h = {m} · {g} · {h} = {e}', { m: f1(S.mp), g: f1(g(), S.lugar === 'luna' ? 2 : 1), h: f1(hh - S.hrefP, 2), e: uE(e.Ep) });
@@ -636,6 +637,19 @@ function ampliar(k) {
 }
 
 // ═════════ BUCLE ═════════
+// Pausa, paso, ritmo y Reiniciar van en la cabecera cuando caben (no gastan franja);
+// en pantallas medianas y en el móvil vuelven a la fila de contexto.
+function fraseRozCarrera() {
+    return i18n.t('La pesada tiene más rozamiento, pero también más masa que frenar: las dos pierden la misma fracción de su energía.');
+}
+
+function colocarAcciones() {
+    const acc = document.querySelector('.acciones-sim'), sup = document.querySelector('.barra-sup'), sus = document.querySelector('.barra-sus');
+    if (window.matchMedia('(min-width: 1241px)').matches) sup.insertBefore(acc, sup.querySelector('.botones-sup'));
+    else sus.appendChild(acc);
+    if (typeof windowResized === 'function') windowResized();
+}
+
 function setup() {
     if (document.fonts) { document.fonts.load('600 16px Fredoka'); document.fonts.load('700 16px Fredoka'); }
     calcularEscena();
@@ -831,6 +845,7 @@ function iniciarEventos() {
     iniciarPopover('btn-ayuda', 'panel-ayuda');
     document.querySelectorAll('[data-reenvia]').forEach(b => b.addEventListener('click', (e) => { e.stopPropagation(); $(b.dataset.reenvia).click(); }));
     iniciarTransporte({ hueco: '#transporte', ritmos: [2, 1, 0.5, 0.25] });
+    colocarAcciones(); window.matchMedia('(min-width: 1241px)').addEventListener('change', colocarAcciones);
     iniciarEnlaceClase({ ruta: 'energia-mecanica', parametros: parametrosClase, nota: notaClase });
     ayudaTeclado('panel-ayuda', [i18n.t('↑ ↓: subir o bajar la línea h = 0')]);
     iniciarArrastre();
