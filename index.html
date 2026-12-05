@@ -3,342 +3,45 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Energía Mecánica — Simulación Interactiva</title>
-    <script src="js/i18n-en.js"></script>
-    <script src="js/i18n-ca.js"></script>
-    <script src="js/i18n-eu.js"></script>
-    <script src="js/i18n-gl.js"></script>
+    <title>Energía mecánica — Simulación interactiva</title>
+    <!-- Página pública de esta simulación: simulaciencia.es. Esta dirección (github.io) es la que carga la web dentro de un iframe; la canónica evita que los buscadores la indexen como página aparte. -->
+    <meta name="description" content="Montaña rusa y péndulo: mira cómo la energía potencial se convierte en cinética, echa una carrera entre vagonetas de distinta masa y descubre adónde va la energía con rozamiento.">
+    <link rel="canonical" id="canonical" href="https://simulaciencia.es/simulaciones/energia-mecanica/">
+    <script>(function(){var d={"en":"en/simulations/","ca":"ca/simulacions/","eu":"eu/simulazioak/","gl":"gl/simulacions/"}[new URLSearchParams(location.search).get('lang')];if(d)document.getElementById('canonical').href='https://simulaciencia.es/'+d+'energia-mecanica/';})();</script>
     <script src="js/i18n.js"></script>
     <script src="js/vendor/p5.min.js"></script>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/estilo-juego.css">
+    <link rel="stylesheet" href="css/escena-comun.css">
+    <link rel="stylesheet" href="css/escena.css">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <script src="js/estadisticas.js" data-sim="sim-energia-mecanica"></script>
+    <!-- Sello simulaciencia.es: en escritorio, js/escena.js lo gira en vertical a la derecha de la escena; en móvil queda abajo -->
+    <script src="js/sello.js" data-contenedor="main.simulation-panel" data-esquina="br" data-margen-derecho="14"></script>
 </head>
-<body class="mode-coaster">
-    <div class="app-container">
+<body class="modo-montana">
+    <!-- Tema guardado, antes de pintar: Pizarra (oscuro) por defecto; ?tema=simulaciencia|claro|oscuro|contraste manda -->
+    <script>(function(){var t=null;try{t=localStorage.getItem('sim-energia-mecanica-tema');}catch(e){}var q={simulaciencia:'marca',marca:'marca',claro:'light',contraste:'contrast',oscuro:'dark'}[new URLSearchParams(location.search).get('tema')];if(q)t=q;var c=document.body.classList;if(t==='marca')c.add('theme-light','theme-marca');else if(t==='light'||t==='contrast')c.add('theme-'+t);})();</script>
 
-        <!-- ── PANEL DE CONTROL ──────────────────────────────────── -->
-        <aside class="control-panel">
-
-            <header>
-                <div class="header-top">
-                    <svg class="header-icon-svg" width="42" height="42" viewBox="0 0 42 42" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                        <!-- Marco -->
-                        <rect x="3" y="5" width="36" height="32" rx="3.5" stroke="#585858" stroke-width="1.8" fill="#0d0d0d"/>
-                        <!-- Vía de la montaña rusa -->
-                        <path d="M6 11 C13 11 13 31 21 31 C28 31 28 20 36 20" stroke="#9aa8b8" stroke-width="2" fill="none" stroke-linecap="round"/>
-                        <!-- Vagoneta -->
-                        <circle cx="9" cy="10.5" r="3.2" fill="#00c8ff" stroke="#e0f6ff" stroke-width="1"/>
-                        <!-- Barras de energía: cinética, potencial, calor -->
-                        <rect x="25" y="27" width="3.2" height="8" rx="0.8" fill="#4ade80"/>
-                        <rect x="29.2" y="30" width="3.2" height="5" rx="0.8" fill="#38bdf8"/>
-                        <rect x="33.4" y="32" width="3.2" height="3" rx="0.8" fill="#fb923c"/>
-                    </svg>
-                    <h1>Energía Mecánica</h1>
-                </div>
-                <p class="subtitle">Cinética, Potencial y Rozamiento</p>
-                <details class="header-details">
-                    <summary>Descripción y reglas rápidas</summary>
-                    <div class="header-details-body">
-                        <p class="section-note" data-i18n="nota-descripcion">
-                            Suelta una vagoneta en una montaña rusa o un péndulo y observa cómo la energía
-                            potencial se convierte en cinética y al revés. Activa el rozamiento para ver
-                            cómo la energía mecánica se degrada en calor.
-                        </p>
-                        <div class="quick-rule">
-                            <span class="qr-cons" data-i18n="regla-conserva">Sin rozamiento → E<sub>m</sub> = E<sub>c</sub> + E<sub>p</sub> = constante</span>
-                            <span class="qr-fric" data-i18n="regla-rozamiento">Con rozamiento → E<sub>m</sub> disminuye</span>
-                            <span class="qr-bal" data-i18n="regla-balance">E<sub>m,inicial</sub> = E<sub>c</sub> + E<sub>p</sub> + Q (calor)</span>
-                        </div>
-                    </div>
-                </details>
-            </header>
-
-            <hr class="divider">
-
-            <!-- SELECTOR DE MODO -->
-            <div class="mode-switch" role="tablist">
-                <button id="mode-coaster" type="button" class="mode-btn active">
-                    Montaña rusa
-                    <span class="mode-sub">vagoneta en la vía</span>
-                </button>
-                <button id="mode-pendulum" type="button" class="mode-btn">
-                    Péndulo
-                    <span class="mode-sub">bola y un hilo</span>
-                </button>
-            </div>
-
-            <!-- REPRODUCCIÓN -->
-            <section class="control-group">
-                <div class="btn-row">
-                    <button id="btn-play" type="button" class="ctrl-btn primary">⏸ Pausar</button>
-                    <button id="btn-reset" type="button" class="ctrl-btn">↺ Reiniciar</button>
-                </div>
-                <div class="input-wrapper">
-                    <span class="label-container"><label id="lbl-speed">Velocidad de reproducción</label></span>
-                    <div class="seg-group" role="group" aria-labelledby="lbl-speed">
-                        <button type="button" class="seg-btn" data-speed="0.25">×¼</button>
-                        <button type="button" class="seg-btn" data-speed="0.5">×½</button>
-                        <button type="button" class="seg-btn active" data-speed="1">×1</button>
-                        <button type="button" class="seg-btn" data-speed="2">×2</button>
-                    </div>
-                </div>
-            </section>
-
-            <hr class="divider">
-
-            <!-- MONTAÑA RUSA -->
-            <section class="control-group only-coaster">
-                <h2>Montaña rusa</h2>
-
-                <div class="input-wrapper">
-                    <label for="track-profile">Perfil de la vía</label>
-                    <select id="track-profile" class="custom-select">
-                        <option value="clasica" selected>Clásica (varias colinas)</option>
-                        <option value="colina">Colina más alta (27 m)</option>
-                        <option value="valle">Valle en U</option>
-                    </select>
-                </div>
-
-                <div class="input-wrapper">
-                    <div class="label-container">
-                        <label for="slider-h0">Altura de salida</label>
-                        <span id="val-h0" class="value-badge">25,0 m</span>
-                    </div>
-                    <input type="range" id="slider-h0" min="5" max="30" value="25" step="0.5">
-                    <div class="slider-bounds"><span>5 m</span><span>30 m</span></div>
-                </div>
-
-                <div class="input-wrapper">
-                    <div class="label-container">
-                        <label for="slider-v0">Velocidad inicial</label>
-                        <span id="val-v0" class="value-badge">0,0 m/s</span>
-                    </div>
-                    <input type="range" id="slider-v0" min="0" max="15" value="0" step="0.5">
-                    <div class="slider-bounds"><span>0 m/s</span><span>15 m/s</span></div>
-                </div>
-
-                <div class="input-wrapper">
-                    <div class="label-container">
-                        <label for="slider-mc">Masa de la vagoneta</label>
-                        <span id="val-mc" class="value-badge">500 kg</span>
-                    </div>
-                    <input type="range" id="slider-mc" min="100" max="1000" value="500" step="50">
-                    <div class="slider-bounds"><span>100 kg</span><span>1000 kg</span></div>
-                </div>
-                <p class="field-hint" data-i18n="ayuda-arrastrar-vagoneta">También puedes arrastrar la vagoneta con el ratón (o el dedo) a cualquier punto de la vía.</p>
-            </section>
-
-            <!-- PÉNDULO -->
-            <section class="control-group only-pendulum">
-                <h2>Péndulo</h2>
-
-                <div class="input-wrapper">
-                    <div class="label-container">
-                        <label for="slider-len">Longitud del hilo</label>
-                        <span id="val-len" class="value-badge">2,0 m</span>
-                    </div>
-                    <input type="range" id="slider-len" min="0.5" max="5" value="2" step="0.1">
-                    <div class="slider-bounds"><span>0,5 m</span><span>5,0 m</span></div>
-                </div>
-
-                <div class="input-wrapper">
-                    <div class="label-container">
-                        <label for="slider-ang">Ángulo inicial</label>
-                        <span id="val-ang" class="value-badge">45°</span>
-                    </div>
-                    <input type="range" id="slider-ang" min="5" max="90" value="45" step="1">
-                    <div class="slider-bounds"><span>5°</span><span>90°</span></div>
-                </div>
-
-                <div class="input-wrapper">
-                    <div class="label-container">
-                        <label for="slider-mp">Masa de la bola</label>
-                        <span id="val-mp" class="value-badge">1,0 kg</span>
-                    </div>
-                    <input type="range" id="slider-mp" min="0.1" max="5" value="1" step="0.1">
-                    <div class="slider-bounds"><span>0,1 kg</span><span>5,0 kg</span></div>
-                </div>
-                <p class="field-hint" data-i18n="ayuda-arrastrar-bola">También puedes arrastrar la bola con el ratón (o el dedo) para soltarla desde otro ángulo.</p>
-            </section>
-
-            <hr class="divider">
-
-            <!-- ENTORNO -->
-            <section class="control-group">
-                <h2>Entorno</h2>
-
-                <div class="input-wrapper">
-                    <label for="gravity-select">Gravedad</label>
-                    <select id="gravity-select" class="custom-select">
-                        <option value="tierra" selected>Tierra (9,8 m/s²)</option>
-                        <option value="luna">Luna (1,62 m/s²)</option>
-                        <option value="marte">Marte (3,71 m/s²)</option>
-                        <option value="jupiter">Júpiter (24,79 m/s²)</option>
-                    </select>
-                </div>
-
-                <label class="switch-row" for="friction-toggle">
-                    <span>Rozamiento <span class="label-hint">(fuerza no conservativa)</span></span>
-                    <span class="switch">
-                        <input type="checkbox" id="friction-toggle">
-                        <span class="switch-track"></span>
-                    </span>
-                </label>
-
-                <div id="wrap-mu" class="input-wrapper only-coaster is-disabled">
-                    <div class="label-container">
-                        <label for="slider-mu">Coeficiente de rozamiento (μ)</label>
-                        <span id="val-mu" class="value-badge">0,05</span>
-                    </div>
-                    <input type="range" id="slider-mu" min="0.01" max="0.2" value="0.05" step="0.01" disabled>
-                    <div class="slider-bounds"><span>0,01</span><span>0,20</span></div>
-                </div>
-
-                <div id="wrap-b" class="input-wrapper only-pendulum is-disabled">
-                    <div class="label-container">
-                        <label for="slider-b">Resistencia del aire (b)</label>
-                        <span id="val-b" class="value-badge">0,10 kg/s</span>
-                    </div>
-                    <input type="range" id="slider-b" min="0.01" max="0.5" value="0.1" step="0.01" disabled>
-                    <div class="slider-bounds"><span>0,01</span><span>0,50 kg/s</span></div>
-                </div>
-            </section>
-
-            <hr class="divider">
-
-            <!-- MÉTRICAS EN TIEMPO REAL (plegable) -->
-            <details class="custom-details" open>
-                <summary>Monitorización en tiempo real</summary>
-                <div class="details-content metrics-content">
-
-                    <div class="metrics-grid">
-                        <div class="card card-data">
-                            <h3>Velocidad</h3>
-                            <div class="metric">
-                                <span id="metric-v">0,0</span>
-                                <small>m/s</small>
-                            </div>
-                        </div>
-                        <div class="card card-data">
-                            <h3>Altura</h3>
-                            <div class="metric">
-                                <span id="metric-h">0,0</span>
-                                <small>m</small>
-                            </div>
-                        </div>
-                        <div class="card card-data">
-                            <h3>Tiempo</h3>
-                            <div class="metric">
-                                <span id="metric-t">0,0</span>
-                                <small>s</small>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="metrics-grid">
-                        <div class="card card-data">
-                            <h3><span class="dot c-ec"></span>E. cinética</h3>
-                            <div class="metric">
-                                <span id="metric-ec" class="c-ec">0</span>
-                                <small id="unit-ec">J</small>
-                            </div>
-                        </div>
-                        <div class="card card-data">
-                            <h3><span class="dot c-ep"></span>E. potencial</h3>
-                            <div class="metric">
-                                <span id="metric-ep" class="c-ep">0</span>
-                                <small id="unit-ep">J</small>
-                            </div>
-                        </div>
-                        <div class="card card-data">
-                            <h3><span class="dot c-em"></span>E. mecánica</h3>
-                            <div class="metric">
-                                <span id="metric-em" class="c-em">0</span>
-                                <small id="unit-em">J</small>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="card card-estado">
-                        <div class="balance-title">
-                            <span>Balance de energía</span>
-                            <span>E<sub>inicial</sub> = <b id="metric-e0">0 J</b></span>
-                        </div>
-                        <div class="balance-bar" aria-hidden="true">
-                            <span id="bb-ec" class="bb-ec" style="width:0%"></span>
-                            <span id="bb-ep" class="bb-ep" style="width:100%"></span>
-                            <span id="bb-q" class="bb-q" style="width:0%"></span>
-                        </div>
-                        <div class="balance-legend">
-                            <span class="c-ec">E<sub>c</sub> <b id="pct-ec">0 %</b></span>
-                            <span class="c-ep">E<sub>p</sub> <b id="pct-ep">100 %</b></span>
-                            <span class="c-q">Q <b id="pct-q">0 %</b></span>
-                        </div>
-                        <p id="balance-note" class="balance-note">—</p>
-                    </div>
-                </div>
-            </details>
-
-            <!-- FÓRMULAS -->
-            <details class="custom-details">
-                <summary>Fórmulas esenciales</summary>
-                <div class="details-content">
-                    <div class="card edu-card">
-                        <div class="formula-list">
-                            <div class="formula">
-                                <span class="formula-name">E. cinética:</span>
-                                <span class="formula-eq">E<sub>c</sub> = ½ · m · v²</span>
-                            </div>
-                            <div class="formula">
-                                <span class="formula-name">E. potencial:</span>
-                                <span class="formula-eq">E<sub>p</sub> = m · g · h</span>
-                            </div>
-                            <div class="formula">
-                                <span class="formula-name">E. mecánica:</span>
-                                <span class="formula-eq">E<sub>m</sub> = E<sub>c</sub> + E<sub>p</sub></span>
-                            </div>
-                            <div class="formula">
-                                <span class="formula-name">Sin rozamiento:</span>
-                                <span class="formula-eq">E<sub>m,A</sub> = E<sub>m,B</sub></span>
-                            </div>
-                            <div class="formula">
-                                <span class="formula-name">Con rozamiento:</span>
-                                <span class="formula-eq" data-i18n="formula-rozamiento">E<sub>m,A</sub> = E<sub>m,B</sub> + |W<sub>roz</sub>|</span>
-                            </div>
-                            <div class="formula only-coaster">
-                                <span class="formula-name">Rozamiento:</span>
-                                <span class="formula-eq">F<sub>roz</sub> = μ · N</span>
-                            </div>
-                            <div class="formula only-pendulum">
-                                <span class="formula-name">Aire:</span>
-                                <span class="formula-eq">F<sub>aire</sub> = b · v</span>
-                            </div>
-                            <div class="formula only-pendulum">
-                                <span class="formula-name">Altura:</span>
-                                <span class="formula-eq">h = L · (1 − cos θ)</span>
-                            </div>
-                            <div class="formula">
-                                <span class="formula-name">Sin pérdidas:</span>
-                                <span class="formula-eq">v = √(2 · g · Δh)</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </details>
-
-        </aside>
-
-        <!-- ── PANEL DE SIMULACIÓN ───────────────────────────────── -->
-        <main class="simulation-panel">
-            <button id="vec-toggle" type="button" class="canvas-toggle-btn"
-                    aria-pressed="false"
-                    title="Mostrar / ocultar el vector velocidad">
-                Vector velocidad
-            </button>
-
-            <!-- Botón de tema -->
-            <button id="theme-btn" class="theme-btn" title="Cambiar tema" aria-label="Cambiar tema" aria-expanded="false">
+    <!-- ── CABECERA COMÚN ─────────────────────────────────────── -->
+    <header class="barra-sup">
+        <div class="marca-sim">
+            <svg class="header-icon-svg" width="42" height="42" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <rect x="1.2" y="1.2" width="37.6" height="37.6" rx="11" fill="#1f5d8c" stroke="#071a2b" stroke-width="2.4"/>
+                <path d="M5 11C13 11 13 32 21 32C28 32 28 20 36 20" fill="none" stroke="#e8463b" stroke-width="3.2" stroke-linecap="round"/>
+                <rect x="5" y="4" width="10" height="7" rx="2" fill="#ffd23f" stroke="#071a2b" stroke-width="1.5"/>
+            </svg>
+            <h1>Energía mecánica</h1>
+        </div>
+        <div class="carril modos" role="tablist" aria-label="Modo">
+            <button type="button" class="carril-btn" id="modo-montana" data-modo="montana" role="tab" aria-selected="true">Montaña rusa</button>
+            <button type="button" class="carril-btn" id="modo-pendulo" data-modo="pendulo" role="tab" aria-selected="false">Péndulo</button>
+        </div>
+        <div class="botones-sup">
+            <button id="btn-enlace" type="button" class="boton-suelto boton-redondo" aria-expanded="false" title="Copia un enlace que abre la simulación tal como está ahora" aria-label="Enlace para clase"><span aria-hidden="true">🔗</span></button>
+            <button id="btn-ayuda" type="button" class="boton-suelto boton-redondo" aria-expanded="false" aria-controls="panel-ayuda" title="Cómo leer la escena" aria-label="Cómo leer la escena">?</button>
+            <button id="btn-retos" type="button" class="boton-suelto boton-retos" aria-expanded="false" aria-controls="panel-retos"><span aria-hidden="true">★</span> <span class="btn-retos-txt">Retos</span></button>
+            <button id="theme-btn" class="theme-btn" title="Ajustes" aria-label="Ajustes" aria-expanded="false">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58
                     c0.18-0.14,0.23-0.41,0.12-0.61l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96
@@ -354,8 +57,15 @@
                 </svg>
             </button>
             <div id="theme-panel" class="theme-panel" aria-hidden="true">
+                <label class="check-row" for="check-pantalla">
+                    <input type="checkbox" id="check-pantalla">
+                    <span>Pantalla completa</span>
+                </label>
                 <p class="theme-panel-title">Tema visual</p>
                 <div class="theme-options">
+                    <button class="theme-opt" data-theme="marca">
+                        <span class="theme-swatch marca-swatch"></span>SimulaCiencia
+                    </button>
                     <button class="theme-opt active" data-theme="dark">
                         <span class="theme-swatch dark-swatch"></span>Oscuro
                     </button>
@@ -367,13 +77,157 @@
                     </button>
                 </div>
             </div>
+        </div>
+    </header>
 
-            <div id="canvas-container"></div>
-        </main>
-
+    <!-- ── FILA DE CONTEXTO: vía · lugar (o frase del péndulo) · tiempo y reiniciar ── -->
+    <div class="barra-sus">
+        <span class="barra-sus-label solo-montana" id="lab-via">Vía</span>
+        <div class="carril vias solo-montana" role="radiogroup" aria-labelledby="lab-via">
+            <button type="button" class="carril-btn" data-via="clasica" role="radio" aria-checked="true"><svg class="ico-via" viewBox="0 0 26 17" aria-hidden="true"><path d="M0 2C6 2 6 15 11 15C15 15 15 6 19 6C22 6 22 15 26 15"/></svg>Clásica</button>
+            <button type="button" class="carril-btn" data-via="colina" role="radio" aria-checked="false"><svg class="ico-via" viewBox="0 0 26 17" aria-hidden="true"><path d="M0 2C6 2 6 16 11 16C16 16 16 3 20 3C24 3 24 16 26 16"/></svg>Colina alta</button>
+            <button type="button" class="carril-btn" data-via="valle" role="radio" aria-checked="false"><svg class="ico-via" viewBox="0 0 26 17" aria-hidden="true"><path d="M0 1C2 16 24 16 26 1"/></svg>Valle en U</button>
+        </div>
+        <span class="barra-sus-label" id="lab-lugar">Lugar</span>
+        <div class="carril lugares" role="radiogroup" aria-labelledby="lab-lugar">
+            <button type="button" class="carril-btn" data-lugar="tierra" role="radio" aria-checked="true"><span class="punto" style="--c:#4f9be8" aria-hidden="true"></span>Tierra</button>
+            <button type="button" class="carril-btn" data-lugar="luna" role="radio" aria-checked="false"><span class="punto" style="--c:#d7d9dc" aria-hidden="true"></span>Luna</button>
+            <button type="button" class="carril-btn" data-lugar="marte" role="radio" aria-checked="false"><span class="punto" style="--c:#e0703e" aria-hidden="true"></span>Marte</button>
+            <button type="button" class="carril-btn" data-lugar="jupiter" role="radio" aria-checked="false"><span class="punto" style="--c:#d8b48a" aria-hidden="true"></span>Júpiter</button>
+        </div>
+        <p id="frase" class="sus-info solo-pendulo"><strong>péndulo simple: hilo sin masa que no se estira</strong><br><em>bola de latón · aire en calma</em></p>
+        <div class="acciones-sim">
+            <div id="transporte" class="transporte-hueco"></div>
+            <button id="btn-reiniciar" type="button" class="boton-suelto" title="Volver al principio (R)" aria-label="Reiniciar" aria-keyshortcuts="R"><span aria-hidden="true">↺</span><span class="solo-ancho"> Reiniciar</span></button>
+            <button type="button" class="boton-suelto boton-redondo solo-movil-b" data-reenvia="btn-ayuda" aria-label="Cómo leer la escena">?</button>
+            <button type="button" class="boton-suelto boton-redondo solo-movil-b boton-retos" data-reenvia="btn-retos" aria-label="Retos"><span aria-hidden="true">★</span></button>
+        </div>
     </div>
-    <script src="js/physics.js"></script>
+
+    <div class="app-container">
+        <main class="simulation-panel">
+            <div id="escena" class="escena">
+                <div id="canvas-container"></div>
+                <!-- Mandos de «Montaña rusa», en la franja de abajo de la tarjeta de la escena -->
+                <div id="mandos-montana" class="mandos-lienzo mandos-em solo-montana">
+                    <div class="fila-sl">
+                        <div class="bloque-sl">
+                            <div class="fila-slider"><label for="sl-h0">Altura de salida</label><span class="valor-slider" id="val-h0">25,0 m</span></div>
+                            <input type="range" id="sl-h0" min="5" max="30" step="0.5" value="25">
+                            <div class="slider-bounds"><span>5 m</span><span>30 m</span></div>
+                        </div>
+                        <div class="bloque-sl">
+                            <div class="fila-slider"><label for="sl-v0">Velocidad inicial</label><span class="valor-slider" id="val-v0">0,0 m/s</span></div>
+                            <input type="range" id="sl-v0" min="0" max="15" step="0.5" value="0" aria-describedby="aviso-v0">
+                            <div class="slider-bounds" id="topes-v0"><span>0 m/s</span><span>15 m/s</span></div>
+                            <p class="aviso-mando" id="aviso-v0" hidden></p>
+                        </div>
+                        <div class="bloque-sl">
+                            <div class="fila-slider"><label for="sl-m">Masa de la vagoneta</label><span class="valor-slider" id="val-m">500 kg</span></div>
+                            <input type="range" id="sl-m" min="100" max="1000" step="50" value="500">
+                            <div class="slider-bounds"><span>100 kg</span><span>1000 kg</span></div>
+                        </div>
+                    </div>
+                    <div class="fila-sw">
+                        <div class="sw-con-sl">
+                            <button type="button" id="sw-roz" class="interruptor" role="switch" aria-checked="false"><span class="pista-sw" aria-hidden="true"></span>Rozamiento</button>
+                            <label for="sl-mu" class="sim-mini" title="Coeficiente de rozamiento">μ</label>
+                            <input type="range" id="sl-mu" class="sl-mini" min="0.01" max="0.2" step="0.01" value="0.05" disabled aria-label="Coeficiente de rozamiento μ">
+                            <span class="valor-mini valor-q" id="val-mu">0,05</span>
+                        </div>
+                        <button type="button" id="sw-vector" class="interruptor" role="switch" aria-checked="false"><span class="pista-sw" aria-hidden="true"></span>Vector velocidad</button>
+                        <button type="button" id="sw-carrera" class="interruptor" role="switch" aria-checked="false"><span class="pista-sw" aria-hidden="true"></span><span id="txt-carrera">Carrera: otra de 1000 kg</span></button>
+                    </div>
+                </div>
+                <!-- Mandos de «Péndulo» -->
+                <div id="mandos-pendulo" class="mandos-lienzo mandos-em solo-pendulo">
+                    <div class="fila-sl">
+                        <div class="bloque-sl">
+                            <div class="fila-slider"><label for="sl-L">Longitud del hilo</label><span class="valor-slider" id="val-L">2,0 m</span></div>
+                            <input type="range" id="sl-L" min="0.5" max="5" step="0.1" value="2">
+                            <div class="slider-bounds"><span>0,5 m</span><span>5,0 m</span></div>
+                        </div>
+                        <div class="bloque-sl">
+                            <div class="fila-slider"><label for="sl-ang">Ángulo inicial</label><span class="valor-slider" id="val-ang">45°</span></div>
+                            <input type="range" id="sl-ang" min="5" max="90" step="1" value="45" aria-describedby="aviso-ang">
+                            <div class="slider-bounds" id="topes-ang"><span>5°</span><span>90°</span></div>
+                            <p class="aviso-mando" id="aviso-ang" hidden></p>
+                        </div>
+                        <div class="bloque-sl">
+                            <div class="fila-slider"><label for="sl-mp">Masa de la bola</label><span class="valor-slider" id="val-mp">1,0 kg</span></div>
+                            <input type="range" id="sl-mp" min="0.1" max="5" step="0.1" value="1">
+                            <div class="slider-bounds"><span>0,1 kg</span><span>5,0 kg</span></div>
+                        </div>
+                    </div>
+                    <div class="fila-sw">
+                        <div class="sw-con-sl">
+                            <button type="button" id="sw-aire" class="interruptor" role="switch" aria-checked="false"><span class="pista-sw" aria-hidden="true"></span>Resistencia del aire</button>
+                            <label for="sl-b" class="sim-mini" title="Constante de rozamiento con el aire">b</label>
+                            <input type="range" id="sl-b" class="sl-mini" min="0.01" max="0.5" step="0.01" value="0.1" disabled aria-label="Constante de rozamiento con el aire b">
+                            <span class="valor-mini valor-q" id="val-b">0,10 kg/s</span>
+                        </div>
+                        <button type="button" id="sw-vector-p" class="interruptor" role="switch" aria-checked="false"><span class="pista-sw" aria-hidden="true"></span>Vector velocidad</button>
+                        <button type="button" id="sw-clavo" class="interruptor" role="switch" aria-checked="false"><span class="pista-sw" aria-hidden="true"></span>Clavo</button>
+                    </div>
+                </div>
+                <!-- Ampliar cada gráfica sobre la escena (y ✕ para volver; también Esc) -->
+                <button type="button" id="zoom-g1" class="boton-zoom" aria-pressed="false" aria-label="Ampliar la primera gráfica" title="Ampliar">⤢</button>
+                <button type="button" id="zoom-g2" class="boton-zoom" aria-pressed="false" aria-label="Ampliar la segunda gráfica" title="Ampliar">⤢</button>
+                <button type="button" id="zoom-cerrar" class="boton-zoom boton-zoom-cerrar" aria-label="Volver a la escena" title="Volver a la escena (Esc)" hidden>✕</button>
+            </div>
+            <div id="anuncio" class="sr-only" aria-live="polite"></div>
+        </main>
+    </div>
+
+    <!-- ── CÓMO LEER LA ESCENA (?) ── -->
+    <div id="panel-ayuda" class="panel-flotante panel-ayuda" hidden>
+        <div class="panel-cab"><h2>Cómo leer la escena</h2><button type="button" class="boton-cerrar" data-cerrar="panel-ayuda" aria-label="Cerrar">✕</button></div>
+        <ul class="key-ideas">
+            <li data-i18n="ayuda-1"><strong>Colores de la energía:</strong> verde, la cinética (E<sub>c</sub> = ½·m·v², por moverse); azul, la potencial (E<sub>p</sub> = m·g·h, por la altura); naranja, la térmica que produce el rozamiento. La mecánica (E<sub>m</sub>) es la suma de cinética y potencial.</li>
+            <li data-i18n="ayuda-2"><strong>La barra «Total»</strong> mide siempre lo mismo: la energía no se crea ni se destruye, solo cambia de forma. Con rozamiento, el trozo naranja crece y la energía mecánica (E<sub>m</sub>) se hace más pequeña.</li>
+            <li data-i18n="ayuda-3"><strong>La línea h = 0</strong> es el nivel de referencia de la energía potencial. Arrástrala (o usa ↑ ↓): cambian los valores de E<sub>p</sub> y de E<sub>m</sub>, pero no cuánto cambian. Por debajo de la línea, E<sub>p</sub> es negativa.</li>
+            <li data-i18n="ayuda-4"><strong>«Altura que puede alcanzar»</strong>: la altura a la que llegaría si toda su energía mecánica se convirtiera en potencial. Con rozamiento, baja poco a poco.</li>
+            <li data-i18n="ayuda-5"><strong>La estela</strong> deja una imagen cada 0,4 s (cada 0,1 s en el péndulo): donde las imágenes se separan, va más rápido.</li>
+            <li data-i18n="ayuda-6"><strong>La vagoneta va sujeta al raíl</strong> con ruedas por debajo, como en las montañas rusas de verdad: nunca se despega. Está dibujada más grande que a escala. Si le das mucha velocidad inicial, se limita para que no salga por el final de la vía.</li>
+            <li data-i18n="ayuda-7"><strong>Arrastra la vagoneta</strong> a cualquier punto de la vía, o <strong>la bola</strong> para soltarla desde otro ángulo.</li>
+            <li data-i18n="ayuda-8"><strong>Júpiter no tiene suelo</strong>: es una bola de gas. Imagina la montaña rusa (o el laboratorio) en una plataforma flotando entre sus nubes, donde la gravedad es 2,5 veces la de la Tierra.</li>
+        </ul>
+        <div class="card piensa">
+            <h3>Piensa y comprueba</h3>
+            <details><summary>¿La vagoneta más pesada baja más deprisa?</summary><p>No. Activa «Carrera»: las dos llegan a la vez. La de más masa tiene más energía potencial, pero también necesita más energía para ir igual de rápido: la masa se anula y v = √(2·g·Δh).</p></details>
+            <details><summary>Con rozamiento, ¿se pierde la energía?</summary><p>No desaparece: se convierte en energía térmica (la vía, las ruedas y el aire se calientan un poco). Lo que disminuye es la energía mecánica. Mira la barra «Total»: no cambia.</p></details>
+            <details><summary>¿Puede la vagoneta subir más alto que el punto de salida?</summary><p>Sin velocidad inicial, nunca: no tiene energía para eso. Con velocidad inicial, sí: lleva además energía cinética desde el principio.</p></details>
+            <details><summary>Con el clavo, ¿la bola sube menos por el otro lado?</summary><p>No. El arco es más pequeño, pero sube hasta la misma altura de la que se soltó: la altura la marca la energía, no el camino.</p></details>
+            <details><summary>Si la energía potencial sale negativa, ¿está mal?</summary><p>No. Solo significa que el cuerpo está por debajo del nivel que has elegido como h = 0. Lo que importa en física son las variaciones de energía, y esas no dependen de dónde pongas el cero.</p></details>
+            <details><summary>En el punto más alto del péndulo, ¿la energía es cero?</summary><p>No. La velocidad es cero, así que la energía cinética es cero, pero la potencial es máxima: toda la energía mecánica está ahí.</p></details>
+        </div>
+    </div>
+
+    <!-- ── RETOS (ocultos por defecto) ──────────────────── -->
+    <aside id="panel-retos" class="panel-retos" hidden aria-labelledby="titulo-retos">
+        <div class="panel-cab"><h2 id="titulo-retos">Retos <small id="retos-modo" class="retos-modo"></small></h2><button type="button" class="boton-cerrar" data-cerrar="panel-retos" aria-label="Cerrar">✕</button></div>
+        <ol id="lista-retos" class="lista-retos"></ol>
+        <p class="nota">Se guardan en este navegador, sin enviar nada a ningún sitio.</p>
+        <div class="retos-botones">
+            <button type="button" id="btn-borrar" class="boton-suelto boton-peligro">↺ Borrar lo conseguido</button>
+        </div>
+        <div id="confirmar-borrar" class="confirmar" hidden>
+            <p>¿Borrar los retos conseguidos en este navegador?</p>
+            <div class="retos-botones">
+                <button type="button" id="btn-borrar-si" class="boton-suelto boton-peligro">Sí, borrar</button>
+                <button type="button" id="btn-borrar-no" class="boton-suelto">Cancelar</button>
+            </div>
+        </div>
+    </aside>
+
+    <script src="js/escena-comun.js"></script>
+    <script src="js/arranque-comun.js"></script>
+    <script src="js/dibujo-comun.js"></script>
     <script src="js/parametros.js"></script>
-    <script src="js/sketch.js"></script>
+    <script src="js/retos-comun.js"></script>
+    <script src="js/retos.js"></script>
+    <script src="js/dibujo.js"></script>
+    <script src="js/fisica.js"></script>
+    <script src="js/escena.js"></script>
 </body>
 </html>
