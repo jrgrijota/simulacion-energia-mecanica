@@ -810,14 +810,14 @@ function iniciarArrastre() {
     cv.addEventListener('pointerdown', (e) => {
         const p = aMundo(e), k = queHay(p);
         if (!k) return;
-        S.arrastre = k; cv.setPointerCapture(e.pointerId); cv.style.cursor = k === 'cero' ? 'ns-resize' : 'grabbing'; e.preventDefault();
+        S.arrastre = k; cv.setPointerCapture(e.pointerId); cv.style.cursor = k === 'cero' ? 'ns-resize' : 'pointer'; e.preventDefault();
         moverArrastre(p);
     });
     cv.addEventListener('pointermove', (e) => {
         const p = aMundo(e);
         if (S.arrastre) { if (p) moverArrastre(p); return; }
         const k = queHay(p);
-        cv.style.cursor = k === 'cero' ? 'ns-resize' : k ? 'grab' : '';
+        cv.style.cursor = k === 'cero' ? 'ns-resize' : k ? 'pointer' : '';
     });
     const fin = () => {
         if (!S.arrastre) return;
