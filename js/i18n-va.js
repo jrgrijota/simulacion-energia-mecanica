@@ -89,7 +89,7 @@ window.I18N_VA = {
   "Con el clavo, ¿la bola sube menos por el otro lado?": "Amb el clau, la bola puja menys per l’altre costat?",
   "No. El arco es más pequeño, pero sube hasta la misma altura de la que se soltó: la altura la marca la energía, no el camino.": "No. L’arc és més petit, però puja fins a la mateixa altura de la qual es va deixar anar: l’altura la marca l’energia, no el camí.",
   "Si la energía potencial sale negativa, ¿está mal?": "Si l’energia potencial surt negativa, està malament?",
-  "No. Solo significa que el cuerpo está por debajo del nivel que has elegido como h = 0. Lo que importa en física son las variaciones de energía, y esas no dependen de dónde pongas el cero.": "No. Només vol dir que el cos és per sota del nivell que has triat com a h = 0. El que importa en física són les variacions d’energia, i estes no depenen d’on posis el zero.",
+  "No. Solo significa que el cuerpo está por debajo del nivel que has elegido como h = 0. Lo que importa en física son las variaciones de energía, y esas no dependen de dónde pongas el cero.": "No. Només vol dir que el cos és per sota del nivell que has triat com a h = 0. El que importa en física són les variacions d’energia, i estes no depenen d’on poses el zero.",
   "En el punto más alto del péndulo, ¿la energía es cero?": "En el punt més alt del pèndol, l’energia és zero?",
   "No. La velocidad es cero, así que la energía cinética es cero, pero la potencial es máxima: toda la energía mecánica está ahí.": "No. La velocitat és zero, així que l’energia cinètica és zero, però la potencial és màxima: tota l’energia mecànica és allà.",
   "{a} kg y {b} kg: {v} m/s las dos": "{a} kg i {b} kg: {v} m/s les dues",
@@ -186,6 +186,6 @@ window.I18N_VA = {
   "Pon el clavo en el péndulo y averigua a qué altura sube la bola por el otro lado.": "Posa el clau al pèndol i esbrina a quina altura puja la bola per l’altre costat.",
   "Con resistencia del aire, espera a que el péndulo haya perdido la mitad de su energía mecánica.": "Amb resistència de l’aire, espera que el pèndol haja perdut la meitat de la seua energia mecànica.",
   "Prueba con b grande.": "Prova amb una b gran.",
-  "ayuda-9": "<strong>El pèndol és un pèndol simple</strong>: fil sense massa que no s’estira, bola de llautó i aire en calma (llevat que activis el fregament amb l’aire).",
+  "ayuda-9": "<strong>El pèndol és un pèndol simple</strong>: fil sense massa que no s’estira, bola de llautó i aire en calma (llevat que actives el fregament amb l’aire).",
   "ayuda-8": "<strong>Júpiter no té terra</strong>: és una bola de gas. Imagina la muntanya russa (o el laboratori) en una plataforma que flota entre els seus núvols, on la gravetat és 2,5 vegades la de la Terra."
 };
