@@ -34,7 +34,7 @@ window.I18N_CA = {
     "ayuda-3": "<strong>La línia h = 0</strong> és el nivell de referència de l’energia potencial. Arrossega-la (o fes servir ↑ ↓): canvien els valors d’E<sub>p</sub> i d’E<sub>m</sub>, però no quant canvien. Per sota de la línia, E<sub>p</sub> és negativa.",
     "ayuda-4": "<strong>«Altura que pot assolir»</strong>: l’altura a la qual arribaria si tota la seva energia mecànica es convertís en potencial. Amb fregament, baixa a poc a poc.",
     "ayuda-5": "<strong>L’estela</strong> deixa una imatge cada 0,4 s (cada 0,1 s al pèndol): on les imatges se separen, va més ràpid.",
-    "ayuda-6": "<strong>La vagoneta va subjecta al rail</strong> amb rodes per sota, com a les muntanyes russes de debò: mai no se separa. Està dibuixada més gran que a escala. Si li dones molta velocitat inicial, es limita perquè no surti pel final de la via.",
+    "ayuda-6": "<strong>La vagoneta va subjecta al raïl</strong> amb rodes per sota, com a les muntanyes russes de debò: mai no se separa. Està dibuixada més gran que a escala. Si li dones molta velocitat inicial, es limita perquè no surti pel final de la via.",
     "ayuda-7": "<strong>Arrossega la vagoneta</strong> a qualsevol punt de la via, o <strong>la bola</strong> per deixar-la anar des d’un altre angle.",
     "Piensa y comprueba": "Pensa i comprova",
     "hacia la izquierda": "cap a l’esquerra",
