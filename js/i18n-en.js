@@ -1,5 +1,10 @@
 // Traducciones al inglés (se usan con ?lang=en). Ver js/i18n.js.
 window.I18N_EN = {
+  // Pestañas del móvil girado
+  "Experimento": "Experiment",
+  "Explicación": "Explanation",
+  "Gráficas": "Graphs",
+  "Qué se ve": "What you see",
     "Gráfica de nuevo en su sitio.": "Graph back in its place.",
     "Volver a la escena (Esc)": "Back to the scene (Esc)",
     "Reiniciar": "Restart",

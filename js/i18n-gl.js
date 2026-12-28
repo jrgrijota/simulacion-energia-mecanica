@@ -1,5 +1,10 @@
 // Traducciones al gallego (se usan con ?lang=gl). Ver js/i18n.js.
 window.I18N_GL = {
+  // Pestañas del móvil girado
+  "Experimento": "Experimento",
+  "Explicación": "Explicación",
+  "Gráficas": "Gráficas",
+  "Qué se ve": "Que se ve",
     "Gráfica de nuevo en su sitio.": "Gráfica de novo no seu sitio.",
     "Volver a la escena (Esc)": "Volver á escena (Esc)",
     "Reiniciar": "Reiniciar",
