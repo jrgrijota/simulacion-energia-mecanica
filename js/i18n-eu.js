@@ -1,5 +1,10 @@
 // Traducciones al euskera (se usan con ?lang=eu). Ver js/i18n.js.
 window.I18N_EU = {
+  // Pestañas del móvil girado
+  "Experimento": "Esperimentua",
+  "Explicación": "Azalpena",
+  "Gráficas": "Grafikoak",
+  "Qué se ve": "Zer ikusten da",
     "Gráfica de nuevo en su sitio.": "Grafikoa berriro bere lekuan.",
     "Volver a la escena (Esc)": "Itzuli eszenara (Esc)",
     "Reiniciar": "Berrabiarazi",

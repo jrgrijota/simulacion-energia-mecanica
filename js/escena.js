@@ -996,7 +996,7 @@ function colocarSello() {
 // Ajuste propio (como en Arquímedes): deja 14 px abajo en vez de 40 para que la escena
 // ocupe el hueco inferior de la ventana. Sustituye al de arranque-comun.js.
 function ajustarEscena(cv) {
-    if (ESC_MOVIL) { encajarEscena(cv, CV_W, CV_H, ESC_MOVIL); return; }
+    if (ESC_MOVIL || esApaisadoBajo()) { encajarEscena(cv, CV_W, CV_H, ESC_MOVIL); return; }   // móvil y móvil girado (vistas): el común
     const esc = document.getElementById('escena'), main = esc.parentElement, cs = getComputedStyle(main);
     const w = main.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
     const top = esc.getBoundingClientRect().top + window.scrollY;
@@ -1005,3 +1005,12 @@ function ajustarEscena(cv) {
     esc.style.setProperty('--u', s + 'px');
     cv.style.width = '100%'; cv.style.height = 'auto';
 }
+
+// ── Móvil girado (escena-comun v1.6) ─────────────────────────────
+// Lo principal, entero y grande; lo demás, en pestañas (rectángulos en unidades del lienzo de escritorio)
+window.LETRA_APAISADO = true;
+window.VISTAS_APAISADO = [
+    { nombre: 'Experimento', x: 0, y: 0, w: 884, h: 680 },
+    { nombre: 'Explicación', x: 888, y: 0, w: 442, h: 352 },
+    { nombre: 'Gráficas', x: 888, y: 352, w: 442, h: 328 },
+];
